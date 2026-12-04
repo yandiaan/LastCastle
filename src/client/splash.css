@@ -1,86 +1,211 @@
-* {
+/* LAST CASTLE — Inline splash (feed view, ~320–360px tall, taps only, no scrolling) */
+
+html,
+body {
+  margin: 0;
+  overflow: hidden;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.splash-body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--lc-bg);
+  touch-action: manipulation;
+}
+
+.splash-card {
   box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
-    Arial, sans-serif;
-  color: #000000;
-}
-
-.app {
-  display: flex;
-  position: relative;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  margin: 0;
-  gap: 16px;
-}
-
-.snoo {
-  object-fit: contain;
-  width: 50%;
-  max-width: 250px;
-  margin: 0 auto;
-}
-
-.content {
+  width: 100%;
+  min-width: 0;
+  max-width: var(--lc-col-max);
+  padding: var(--lc-space-2) var(--lc-space-3);
+  background: var(--lc-column-bg);
+  border-left: 2px solid var(--lc-stone-shadow);
+  border-right: 2px solid var(--lc-stone-shadow);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
-.title {
-  font-size: 1.5em;
-  font-weight: bold;
-  text-align: center;
+@media (max-width: 440px) {
+  .splash-card {
+    border-left: 0;
+    border-right: 0;
+  }
 }
 
-.description {
-  font-size: 1em;
-  text-align: center;
-  color: #5c6c74;
-}
-
-.code {
-  background-color: #e5ebee;
-  padding: 2px 4px;
-  border-radius: 4px;
-}
-
-.start-button {
-  background-color: #d93900;
-  color: #ffffff;
+.splash-header {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lc-space-2);
+  min-width: 0;
+}
+
+.splash-heading {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.splash-wordmark {
+  font-size: var(--lc-text-sm);
+  color: var(--lc-text-muted);
+  white-space: nowrap;
+}
+
+.splash-day {
+  font-family: var(--lc-font-pixel);
+  font-size: var(--lc-text-2xl);
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--lc-torch-gold);
+  white-space: nowrap;
+}
+
+.splash-warlord {
+  min-width: 0;
+  max-width: 55%;
+  font-size: 10px;
+  text-transform: none;
+}
+
+.splash-warlord__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.splash-rule {
+  margin: 0;
+  font-size: var(--lc-text-xs);
+  line-height: 1.3;
+  color: var(--lc-parchment-light);
+  overflow-wrap: anywhere;
+}
+
+.splash-raid-stats {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.25;
+  color: var(--lc-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.splash-lb-panel {
+  margin: 2px;
+  padding: 6px 8px;
+}
+
+.splash-lb-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  font-size: 10px;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lc-torch-gold);
+}
+
+.splash-icon-slot {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  line-height: 1;
-  border: none;
-  padding: 6px 16px;
-  height: 28px;
-  font-size: 1.1em;
-  border-radius: 12px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
+  flex-shrink: 0;
 }
 
-.footer {
-  position: absolute;
-  bottom: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 12px;
-  font-size: 0.8em;
-  color: #666666;
+.splash-icon-slot:empty {
+  display: none;
 }
 
-.docs-link {
-  cursor: pointer;
+.splash-lb {
+  gap: 2px;
 }
 
-.divider {
-  color: rgba(0, 0, 0, 0.1);
+.splash-lb__row {
+  min-height: 22px;
+  padding: 1px 6px;
+  gap: 6px;
+  font-size: var(--lc-text-xs);
+  line-height: 1.2;
+}
+
+.splash-lb__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.splash-lb__rank,
+.splash-lb__score {
+  font-size: 10px;
+}
+
+.splash-lb__rank {
+  min-width: 24px;
+}
+
+.splash-lb__empty {
+  justify-content: center;
+  color: var(--lc-text-muted);
+  font-size: 10px;
+}
+
+.splash-skeleton__bar {
+  display: block;
+  height: 10px;
+  max-width: 140px;
+  background: var(--lc-stone-dark);
+  animation: splash-pulse 1.1s steps(2) infinite;
+}
+
+.reduced-motion .splash-skeleton__bar {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-skeleton__bar {
+    animation: none;
+  }
+}
+
+@keyframes splash-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.splash-status {
+  margin: 0;
+  font-size: var(--lc-text-xs);
+  line-height: 1.3;
+  color: var(--lc-text-muted);
+}
+
+.splash-status--ranked {
+  color: var(--lc-parchment);
+}
+
+.splash-status--error {
+  color: var(--lc-blood-bright);
+}
+
+.splash-cta {
+  min-height: 52px;
+  font-size: var(--lc-text-lg);
+  letter-spacing: 0.08em;
 }
