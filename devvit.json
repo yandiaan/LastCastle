@@ -6,6 +6,7 @@
     "entrypoints": {
       "default": {
         "inline": true,
+        "height": "regular",
         "entry": "splash.html"
       },
       "game": {
@@ -17,26 +18,49 @@
     "dir": "dist/server",
     "entry": "index.cjs"
   },
+  "permissions": {
+    "redis": true,
+    "reddit": {
+      "enable": true,
+      "scope": "user",
+      "asUser": ["SUBMIT_COMMENT"]
+    }
+  },
+  "scheduler": {
+    "tasks": {
+      "daily-rollover": {
+        "endpoint": "/internal/scheduler/rollover",
+        "cron": "0 0 * * *"
+      }
+    }
+  },
   "menu": {
     "items": [
       {
-        "label": "Create a new post",
-        "description": "last-castle",
+        "label": "LAST CASTLE: Advance to next day",
+        "description": "Close the active day, select Warlord, and open the next day",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/advance-day"
+      },
+      {
+        "label": "LAST CASTLE: Set default raid",
+        "description": "Configure the fallback raid JSON used when no Warlord is eligible",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/default-raid"
+      },
+      {
+        "label": "LAST CASTLE: Create today's post",
+        "description": "Create or navigate to today's LAST CASTLE post",
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/post-create"
-      },
-      {
-        "label": "Example form",
-        "description": "Show a simple form",
-        "location": "subreddit",
-        "forUserType": "moderator",
-        "endpoint": "/internal/menu/example-form"
       }
     ]
   },
   "forms": {
-    "exampleForm": "/internal/form/example-submit"
+    "defaultRaidForm": "/internal/form/default-raid-submit"
   },
   "triggers": {
     "onAppInstall": "/internal/triggers/on-app-install"
