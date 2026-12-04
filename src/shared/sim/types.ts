@@ -21,6 +21,7 @@ export type HeroEntity = {
 export type VillainEntity = {
   id: number;
   unit: UnitId;
+  isSummoned: boolean;
   traits: readonly TraitId[];
   hp: number;
   maxHp: number;
@@ -67,6 +68,8 @@ export type ProjectileEntity = {
   targetsAir: boolean;
   piercesPhysicalImmunity: boolean;
   extraGoldPerKill: number;
+  chainJumps: number;
+  chainRange: number;
   aoeRadius: number;
   slow: { bp: number; durationTicks: number; radius: number } | null;
   burn: { damagePerSecond: number; durationTicks: number } | null;
@@ -85,6 +88,7 @@ export type SimState = {
   waitingForFirstBuild: boolean;
   gold: number;
   castleHp: number;
+  castleHpHealed: number;
   killedRaidCost: number;
   hpLostWave8: number;
   done: boolean;
@@ -101,5 +105,5 @@ export type SimState = {
 export type SimContext = {
   state: SimState;
   emit: (event: SimEvent) => void;
-  spawnVillain: (spec: SpawnSpec, progress: number, isSummoned: boolean) => VillainEntity;
+  spawnVillain: (spec: SpawnSpec, progress: number, summoner?: { id: number; hp?: number }) => void;
 };

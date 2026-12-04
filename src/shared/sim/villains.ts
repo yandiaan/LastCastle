@@ -5,7 +5,7 @@ import {
   raidCost,
 } from '../content/index';
 import { TICKS_PER_SECOND, type ModifierId, type SpawnSpec, type TraitId, type UnitId } from '../types';
-import { BP_ONE, floorBp, roundBp } from './math';
+import { BP_ONE, distSq, floorBp, roundBp } from './math';
 import { TOTAL_PATH_LENGTH, positionAtProgress } from './path';
 import type { SimContext, VillainEntity } from './types';
 
@@ -20,24 +20,38 @@ const VILLAIN_BEHAVIORS: Partial<Record<UnitId, VillainBehavior>> = {
   necromancer: {
     onTick: (ctx, villain) => {
       const summonSpec = VILLAIN_STATS.necromancer.summon;
-      if (!summonSpec || !villain.alive) return;
+      if (!summonSpec) return;
       villain.summonCooldown -= 1;
       if (villain.summonCooldown <= 0) {
         villain.summonCooldown = summonSpec.intervalTicks;
         const summonProgress = Math.max(0, villain.progress - 500);
-        const summoned = ctx.spawnVillain(
-          { unit: summonSpec.unit, traits: [] },
-          summonProgress,
-          true,
-        );
-        ctx.emit({
-          type: 'summon',
-          id: summoned.id,
-          unit: summoned.unit,
-          summonerId: villain.id,
-          x: summoned.x,
-          y: summoned.y,
-        });
+        ctx.spawnVillain({ unit: summonSpec.unit, traits: [] }, summonProgress, { id: villain.id });
+      }
+    },
+  },
+  slime: {
+    onDeath: (ctx, villain) => {
+      const split = VILLAIN_STATS.slime.split;
+      if (!split || villain.isSummoned) return;
+      for (let child = 0; child < split.count; child += 1) {
+        ctx.spawnVillain({ unit: 'slime', traits: [] }, villain.progress, { id: villain.id, hp: split.hp });
+      }
+    },
+  },
+  darkPriest: {
+    onTick: (ctx, villain) => {
+      const heal = VILLAIN_STATS.darkPriest.heal;
+      if (!heal) return;
+      villain.healCooldown -= 1;
+      if (villain.healCooldown > 0) return;
+      villain.healCooldown = TICKS_PER_SECOND;
+
+      const radiusSq = heal.radius * heal.radius;
+      for (const ally of ctx.state.villains) {
+        if (!ally.alive || ally.id === villain.id || ally.hp >= ally.maxHp) continue;
+        if (distSq(villain.x, villain.y, ally.x, ally.y) <= radiusSq) {
+          ally.hp = Math.min(ally.maxHp, ally.hp + heal.hpPerSecond);
+        }
       }
     },
   },
@@ -48,7 +62,19 @@ type TraitBehavior = Readonly<{
 }>;
 
 const TRAIT_BEHAVIORS: Partial<Record<TraitId, TraitBehavior>> = {
-  // Regenerating (A-11) and other tick-based traits plug in here.
+  regenerating: {
+    onTick: (_ctx, villain) => {
+      if (villain.hp >= villain.maxHp) {
+        villain.regenRemainder = 0;
+        return;
+      }
+      const unitsPerHp = BP_ONE * TICKS_PER_SECOND;
+      villain.regenRemainder += villain.maxHp * TRAIT_EFFECTS.regenerating.regenMaxHpBpPerSecond;
+      const restored = Math.floor(villain.regenRemainder / unitsPerHp);
+      villain.hp = Math.min(villain.maxHp, villain.hp + restored);
+      villain.regenRemainder %= unitsPerHp;
+    },
+  },
 };
 
 export const createVillainEntity = (
@@ -57,12 +83,13 @@ export const createVillainEntity = (
   progress: number,
   isSummoned: boolean,
   modifier: ModifierId,
+  hpOverride?: number,
 ): VillainEntity => {
   const stats = VILLAIN_STATS[spec.unit];
-  const maxHp =
+  const maxHp = hpOverride ?? (
     modifier === 'swarm'
       ? Math.max(1, roundBp(stats.hp, MODIFIER_EFFECTS.swarm.hpBp))
-      : stats.hp;
+      : stats.hp);
 
   let armor = stats.armor + (modifier === 'ironTide' ? MODIFIER_EFFECTS.ironTide.bonusArmor : 0);
   let baseSpeedPerSecond = stats.speedPerSecond;
@@ -89,6 +116,7 @@ export const createVillainEntity = (
   return {
     id,
     unit: spec.unit,
+    isSummoned,
     traits: [...spec.traits],
     hp: maxHp,
     maxHp,
@@ -164,8 +192,10 @@ const killVillain = (
   villain.alive = false;
   villain.hp = 0;
 
-  ctx.state.gold += villain.bounty + extraGoldPerKill;
-  ctx.state.killedRaidCost += villain.raidCost;
+  if (!villain.isSummoned) {
+    ctx.state.gold += villain.bounty + extraGoldPerKill;
+    ctx.state.killedRaidCost += villain.raidCost;
+  }
   ctx.emit({
     type: 'death',
     id: villain.id,

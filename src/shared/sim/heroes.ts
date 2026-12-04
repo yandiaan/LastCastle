@@ -89,12 +89,13 @@ const findFirstTarget = (
   range: number,
   targetsAir: boolean,
   villains: readonly VillainEntity[],
+  excludedIds?: ReadonlySet<number>,
 ): VillainEntity | null => {
   const rangeSq = range * range;
   let best: VillainEntity | null = null;
 
   for (const villain of villains) {
-    if (!villain.alive) continue;
+    if (!villain.alive || excludedIds?.has(villain.id)) continue;
     if (villain.flying && !targetsAir) continue;
     if (distSq(origin.x, origin.y, villain.x, villain.y) > rangeSq) continue;
 
@@ -178,6 +179,8 @@ const executeProjectileAttack: HeroAttackHandler = (ctx, _slot, hero, stats, slo
       targetsAir: stats.targetsAir,
       piercesPhysicalImmunity: stats.piercesPhysicalImmunity ?? false,
       extraGoldPerKill: stats.extraGoldPerKill ?? 0,
+      chainJumps: stats.chainJumps ?? 0,
+      chainRange: stats.chainRange ?? 0,
       aoeRadius: stats.aoeRadius ?? 0,
       slow: stats.slow
         ? {
@@ -207,6 +210,7 @@ const HERO_ATTACK_HANDLERS: Partial<Record<HeroId | FusedHeroId, HeroAttackHandl
   pyromancer: executeProjectileAttack,
   flameArcher: executeProjectileAttack,
   shadowHunter: executeProjectileAttack,
+  stormSage: executeProjectileAttack,
   // Support-only heroes (e.g. cleric) have no attack handler.
 };
 
@@ -245,11 +249,11 @@ export const resolveProjectileImpact = (ctx: SimContext, proj: ProjectileEntity)
 
   if (proj.aoeRadius > 0) {
     const aoeSq = proj.aoeRadius * proj.aoeRadius;
-    for (const villain of ctx.state.villains) {
-      if (!villain.alive) continue;
-      if (villain.flying && !proj.targetsAir) continue;
-      if (distSq(proj.toX, proj.toY, villain.x, villain.y) > aoeSq) continue;
-
+    const targets = ctx.state.villains.filter((villain) =>
+      villain.alive && (!villain.flying || proj.targetsAir) &&
+      distSq(proj.toX, proj.toY, villain.x, villain.y) <= aoeSq,
+    );
+    for (const villain of targets) {
       applyDamage(
         ctx,
         villain,
@@ -273,6 +277,21 @@ export const resolveProjectileImpact = (ctx: SimContext, proj: ProjectileEntity)
     );
     if (primary.alive && proj.burn) {
       applyBurn(primary, proj.burn.damagePerSecond, proj.burn.durationTicks);
+    }
+    if (proj.chainJumps > 0) {
+      const hitIds = new Set([primary.id]);
+      let origin = primary;
+      for (let jump = 0; jump < proj.chainJumps; jump += 1) {
+        const target = findFirstTarget(
+          origin, proj.chainRange, proj.targetsAir, ctx.state.villains, hitIds,
+        );
+        if (!target) break;
+        applyDamage(
+          ctx, target, proj.damage, proj.damageType, proj.piercesPhysicalImmunity, proj.extraGoldPerKill,
+        );
+        hitIds.add(target.id);
+        origin = target;
+      }
     }
   }
 

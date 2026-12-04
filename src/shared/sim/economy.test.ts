@@ -71,11 +71,12 @@ describe('economy, commands, modifiers, tutorial, and replay (A-02 & A-04)', () 
     expect(sim.apply({ type: 'sell', slot: 0 })).toEqual({ ok: true });
     expect(sim.snapshot().gold).toBe(99);
 
-    // Fuse returns not implemented
+    // Fusion requires two occupied slots.
     expect(sim.apply({ type: 'fuse', slot: 0, with: 1 })).toEqual({
       ok: false,
-      reason: 'fusion not implemented',
+      reason: 'both slots must contain a hero',
     });
+    expect(sim.snapshot().gold).toBe(99);
 
     // startWave grants early start bonus (capped at +40) and rejects second startWave during wave
     expect(sim.apply({ type: 'startWave' })).toEqual({ ok: true });
