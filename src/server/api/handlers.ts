@@ -43,7 +43,7 @@ const DEFAULT_SETTINGS: UserSettings = {
   reducedMotion: false,
 };
 
-type ErrorStatus = 400 | 401 | 403 | 404 | 409 | 500 | 503;
+type ErrorStatus = 400 | 401 | 403 | 404 | 409 | 422 | 500 | 503;
 
 export const jsonError = (c: Context, status: ErrorStatus, message: string) =>
   c.json<ApiError>({ status: 'error', message }, status);
@@ -329,7 +329,7 @@ export const handlePostRunSubmit = async (c: Context) => {
   try {
     result = replay({ ...spec, isTutorial }, logResult.value);
   } catch {
-    return jsonError(c, 503, 'Verification unavailable');
+    return jsonError(c, 422, 'Run could not be verified');
   }
 
   const claimed = await redis.hSetNX(runKey, 'submitted', '1');

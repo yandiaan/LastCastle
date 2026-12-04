@@ -317,7 +317,7 @@ describe('/api/* server routes', () => {
   });
 
   describe('POST /run/submit and GET /leaderboard', () => {
-    it('returns 503 Verification unavailable when replay throws and never trusts clientScore', async () => {
+    it('returns 422 when replay rejects the log and never trusts clientScore', async () => {
       await fakeStore.redis.hSet(keys.user('t2_alice'), { tutorialDone: '1' });
       const start = await (await postJson('/run/start', { mode: 'auto' })).json();
 
@@ -326,10 +326,10 @@ describe('/api/* server routes', () => {
         log: [{ tick: 0, cmd: { type: 'startWave' } }],
         clientScore: 999_999,
       });
-      expect(submitRes.status).toBe(503);
+      expect(submitRes.status).toBe(422);
       expect(await submitRes.json()).toEqual({
         status: 'error',
-        message: 'Verification unavailable',
+        message: 'Run could not be verified',
       });
       expect(await fakeStore.redis.zCard(keys.dayLeaderboard('2026-12-04'))).toBe(0);
     });

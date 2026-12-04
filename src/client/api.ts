@@ -14,7 +14,14 @@ import type {
   TodayResponse,
 } from '../shared/types';
 
-export class ApiRequestError extends Error {}
+export class ApiRequestError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
 
 const request = async <T>(path: string, init?: RequestInit): Promise<T> => {
   const res = await fetch(path, {
@@ -24,7 +31,7 @@ const request = async <T>(path: string, init?: RequestInit): Promise<T> => {
   const body: unknown = await res.json();
   if (!res.ok) {
     const message = (body as Partial<ApiError>).message ?? `HTTP ${res.status}`;
-    throw new ApiRequestError(message);
+    throw new ApiRequestError(message, res.status);
   }
   return body as T;
 };

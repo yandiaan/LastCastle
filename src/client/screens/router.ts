@@ -1,6 +1,7 @@
 // Expanded-view state machine: loading -> briefing -> siege -> submitting -> result
 // -> (raid editor | leaderboard | briefing for practice). In-app back only, no browser history.
 import { ApiRequestError } from '../api';
+import type { RunSubmitRequest } from '../../shared/types';
 import { runSiege } from '../game/bridge';
 import { h, toast } from '../ui/dom';
 import { createBriefingScreen } from './briefing';
@@ -26,10 +27,14 @@ export type Route =
   | { name: 'briefing' }
   | { name: 'siege' }
   | { name: 'submitting' }
+  | { name: 'resubmit' }
   | { name: 'result' }
   | { name: 'raid' }
   | { name: 'leaderboard'; from: 'briefing' | 'result' }
   | { name: 'error'; message: string; backLabel: string; back: Route };
+
+/** Network failures and 5xx can succeed on retry; 4xx means the server rejected the run. */
+const isRetryable = (error: unknown): boolean => !(error instanceof ApiRequestError) || error.status >= 500;
 
 const errorMessage = (error: unknown): string => {
   if (error instanceof ApiRequestError) return error.message;
@@ -51,6 +56,29 @@ export const createRouter = (mount: HTMLElement): { start: () => void } => {
     go({ name: 'error', message, backLabel, back });
   };
 
+  // The finished siege awaiting a verified submit; kept so a failed submit can be retried.
+  let pendingSubmit: { body: RunSubmitRequest; ranked: boolean } | null = null;
+
+  const submit = async (id: number): Promise<void> => {
+    if (pendingSubmit === null) return;
+    try {
+      const response = await sendRun(pendingSubmit.body, pendingSubmit.ranked);
+      if (id !== navId) return;
+      pendingSubmit = null;
+      recordResult(response);
+      go({ name: 'result' });
+    } catch (error) {
+      if (id !== navId) return;
+      if (isRetryable(error)) {
+        fail(errorMessage(error), { name: 'resubmit' }, 'Retry submit');
+        return;
+      }
+      pendingSubmit = null;
+      await refreshToday();
+      fail(errorMessage(error), { name: 'briefing' });
+    }
+  };
+
   const startSiege = async (id: number): Promise<void> => {
     const today = getTodayState();
     if (today === null) {
@@ -64,14 +92,11 @@ export const createRouter = (mount: HTMLElement): { start: () => void } => {
       if (run === null) return;
       const outcome = await runSiege({ root: siegeRoot, config: buildSimConfig(today, run.tutorial) });
       if (id !== navId) return;
+      pendingSubmit = {
+        body: { runId: run.runId, log: outcome.log, clientScore: outcome.clientScore },
+        ranked: run.ranked,
+      };
       go({ name: 'submitting' });
-      const response = await sendRun(
-        { runId: run.runId, log: outcome.log, clientScore: outcome.clientScore },
-        run.ranked,
-      );
-      if (navId !== id + 1) return;
-      recordResult(response);
-      go({ name: 'result' });
     } catch (error) {
       await refreshToday();
       fail(errorMessage(error), { name: 'briefing' });
@@ -125,8 +150,10 @@ export const createRouter = (mount: HTMLElement): { start: () => void } => {
         void startSiege(id);
         return;
       }
-      case 'submitting': {
+      case 'submitting':
+      case 'resubmit': {
         show(createSubmittingScreen());
+        void submit(id);
         return;
       }
       case 'result': {
