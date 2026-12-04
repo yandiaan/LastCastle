@@ -1,0 +1,347 @@
+.siege {
+  --siege-ink: var(--lc-text-strong, #f7f0e2);
+  --siege-panel: var(--lc-night-mid, #1f273d);
+  --siege-edge: var(--lc-stone-mid, #54586c);
+  --siege-gold: var(--lc-torch-bright, #ffe382);
+  --siege-crimson: var(--lc-blood-red, #b82535);
+  box-sizing: border-box;
+  display: grid;
+  gap: 6px;
+  width: var(--siege-width);
+  margin-inline: auto;
+  color: var(--siege-ink);
+  font-family: var(--lc-font-mono, ui-monospace, monospace);
+  line-height: 1.2;
+}
+
+.siege-stats,
+.siege-actions {
+  display: grid;
+  gap: 4px;
+}
+
+.siege-stats {
+  grid-template-columns: 1fr 1fr 1fr 1.25fr;
+}
+
+.siege-stat {
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  height: 44px;
+  padding-inline: 4px;
+  background: var(--siege-panel);
+  color: var(--lc-stone-pale, #c9cfe0);
+  text-align: center;
+  white-space: nowrap;
+  font-size: 10px;
+}
+
+.siege-stat strong {
+  color: var(--siege-ink);
+  font-size: 13px;
+}
+
+.siege-stat:first-child strong {
+  color: var(--siege-gold);
+}
+
+.siege-actions {
+  grid-template-columns: 1fr 44px 44px 76px;
+}
+
+.siege button {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 1px solid var(--siege-edge);
+  background: var(--siege-panel);
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.siege button:focus-visible {
+  outline: 2px solid var(--siege-gold);
+  outline-offset: -2px;
+}
+
+.siege button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.siege button.siege-start {
+  border-color: var(--siege-gold);
+  background: var(--siege-gold);
+  color: #0b0c14;
+  font-weight: 700;
+}
+
+.siege button.siege-motion {
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+}
+
+.siege button.siege-motion[aria-pressed='true'] {
+  border-color: var(--siege-gold);
+  color: var(--siege-gold);
+  background: #324163;
+}
+
+.siege-board {
+  position: relative;
+  width: var(--siege-width);
+  height: var(--siege-height);
+  background: var(--siege-panel);
+  overflow: hidden;
+}
+
+.siege-canvas,
+.siege-slots,
+.siege-radial-backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+.siege-canvas canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  image-rendering: pixelated;
+}
+
+.siege button.siege-slot {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  border: 0;
+  background: transparent;
+  text-shadow: 0 1px 2px #0b0c14, 0 -1px 2px #0b0c14;
+}
+
+.siege button.siege-slot[data-occupied='true'],
+.siege button.siege-slot:disabled {
+  color: transparent;
+  text-shadow: none !important;
+}
+
+.siege-slot[data-tutorial-target='true'] {
+  outline: 2px solid var(--siege-gold);
+  outline-offset: -4px;
+  animation: siege-slot-pulse 900ms ease-in-out infinite;
+}
+
+.siege button.siege-slot-fusable {
+  outline: 2px solid var(--siege-gold);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 2px #0b0c14;
+  animation: siege-slot-pulse 900ms ease-in-out infinite;
+}
+
+.siege[data-reduced-motion='true'] button.siege-slot-fusable {
+  animation: none;
+}
+
+.siege-menu-open .siege-slot[aria-expanded='true'] {
+  outline: 1px solid var(--siege-gold);
+  outline-offset: -1px;
+}
+
+/* Tutorial pointer & hint (A-08) */
+.siege-tutorial-hand {
+  position: absolute;
+  z-index: 2;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -120%);
+  pointer-events: none;
+  animation: siege-hand-bob 780ms ease-in-out infinite;
+  filter: drop-shadow(0 2px 0 #0b0c14);
+}
+
+.siege-tutorial-hand svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.siege-tutorial-hint {
+  position: absolute;
+  z-index: 5;
+  top: 6px;
+  left: 8px;
+  right: 8px;
+  padding: 4px 8px;
+  border: 2px solid var(--siege-gold);
+  background: #141826eb;
+  color: var(--siege-gold);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 2px 0 #0b0c14;
+}
+
+/* Wave-8 Warlord banner (A-10) */
+.siege-warlord-banner {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  padding: 6px 8px;
+  border: 2px solid var(--siege-gold);
+  background: #6b1622eb;
+  color: var(--siege-ink);
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 3px 0 #0b0c14;
+  animation: siege-banner-in 240ms steps(4, end);
+}
+
+.siege-warlord-banner--offset {
+  top: 40px;
+}
+
+.siege-warlord-banner__title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--siege-gold);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.siege-warlord-banner__icon svg {
+  display: block;
+}
+
+.siege-warlord-banner__sub {
+  margin-top: 2px;
+  font-size: 10px;
+  color: var(--siege-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes siege-hand-bob {
+  0%, 100% {
+    transform: translate(-50%, -120%);
+  }
+  50% {
+    transform: translate(-50%, -148%);
+  }
+}
+
+@keyframes siege-slot-pulse {
+  0%, 100% {
+    outline-color: #ffe382;
+  }
+  50% {
+    outline-color: #d96b1f;
+  }
+}
+
+@keyframes siege-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.siege-radial-backdrop {
+  z-index: 3;
+  background: #0b0c1499;
+}
+
+.siege-radial {
+  position: absolute;
+  z-index: 4;
+  width: 0;
+  height: 0;
+  transform: scale(0.94);
+}
+
+.siege-radial,
+.siege-radial-backdrop {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease, transform 120ms ease, visibility 120ms;
+}
+
+.siege-menu-open .siege-radial,
+.siege-menu-open .siege-radial-backdrop {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.siege-menu-open .siege-radial {
+  transform: scale(1);
+}
+
+.siege-radial button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 2px #0b0c14;
+}
+
+.siege-radial button.siege-radial-option {
+  display: grid;
+  place-content: center;
+  gap: 2px;
+  width: 106px;
+  min-height: 48px;
+  font-size: 11px;
+}
+
+.siege-radial-option span {
+  color: var(--siege-gold);
+  font-size: 10px;
+}
+
+.siege-radial-close { left: 0; top: 0; }
+.siege-radial-north { left: 0; top: -52px; }
+.siege-radial-east { left: 77px; top: 0; }
+.siege-radial-south { left: 0; top: 52px; }
+.siege-radial-west { left: -77px; top: 0; }
+
+.siege-error {
+  position: absolute;
+  z-index: 5;
+  bottom: 8px;
+  inset-inline: 8px;
+  padding: 6px;
+  background: var(--siege-panel);
+  text-align: center;
+  font-size: 12px;
+}
+
+.siege-error:empty {
+  display: none;
+}
+
+.siege[data-reduced-motion='true'] .siege-radial,
+.siege[data-reduced-motion='true'] .siege-radial-backdrop {
+  transition: none;
+}
+
+.siege[data-reduced-motion='true'] .siege-tutorial-hand,
+.siege[data-reduced-motion='true'] .siege-slot[data-tutorial-target='true'],
+.siege[data-reduced-motion='true'] .siege-warlord-banner {
+  animation: none;
+}
