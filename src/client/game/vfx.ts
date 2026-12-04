@@ -147,6 +147,29 @@ export class SiegeVfx {
     }
   }
 
+  private spawnSlotBurst(
+    slot: number,
+    count: number,
+    speed: number,
+    lifeMs: number,
+    primary: number,
+    secondary: number,
+    yRatio = 0.5,
+  ): void {
+    const tile = BUILD_SLOTS[slot];
+    if (!tile || this.lastReducedMotion) return;
+    this.spawnBurst(
+      (tile.x + 0.5) * TILE_SIZE_PX,
+      (tile.y + yRatio) * TILE_SIZE_PX,
+      count,
+      speed,
+      lifeMs,
+      2,
+      primary,
+      secondary,
+    );
+  }
+
   private clearMotionEffects(): void {
     this.castleShakeMs = 0;
     this.castleFlashMs = 0;
@@ -264,38 +287,14 @@ export class SiegeVfx {
           playSfx('build');
           const anim = this.heroAnims[event.slot];
           if (anim && !reducedMotion) anim.popMs = HERO_POP_MS;
-          const tile = BUILD_SLOTS[event.slot];
-          if (tile && !reducedMotion) {
-            this.spawnBurst(
-              (tile.x + 0.5) * TILE_SIZE_PX,
-              (tile.y + 0.6) * TILE_SIZE_PX,
-              5,
-              18,
-              210,
-              2,
-              COLOR_SMOKE_LIGHT,
-              COLOR_GOLD,
-            );
-          }
+          this.spawnSlotBurst(event.slot, 5, 18, 210, COLOR_SMOKE_LIGHT, COLOR_GOLD, 0.6);
           break;
         }
         case 'promote': {
           playSfx('promote');
           const anim = this.heroAnims[event.slot];
           if (anim && !reducedMotion) anim.popMs = HERO_POP_MS;
-          const tile = BUILD_SLOTS[event.slot];
-          if (tile && !reducedMotion) {
-            this.spawnBurst(
-              (tile.x + 0.5) * TILE_SIZE_PX,
-              (tile.y + 0.5) * TILE_SIZE_PX,
-              7,
-              22,
-              260,
-              2,
-              COLOR_GOLD,
-              COLOR_FLASH,
-            );
-          }
+          this.spawnSlotBurst(event.slot, 7, 22, 260, COLOR_GOLD, COLOR_FLASH);
           break;
         }
         case 'sell': {
@@ -312,6 +311,14 @@ export class SiegeVfx {
           playSfx('fuse');
           const anim = this.heroAnims[event.slot];
           if (anim && !reducedMotion) anim.popMs = HERO_POP_MS;
+          const consumed = this.heroAnims[event.with];
+          if (consumed) {
+            consumed.attackMs = 0;
+            consumed.popMs = 0;
+            consumed.lastCooldown = 0;
+          }
+          this.spawnSlotBurst(event.with, 4, 16, 200, COLOR_MAGIC, COLOR_SMOKE_LIGHT);
+          this.spawnSlotBurst(event.slot, 9, 24, 280, COLOR_GOLD, COLOR_MAGIC);
           break;
         }
         case 'waveStart': {

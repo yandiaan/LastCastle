@@ -4,6 +4,7 @@ import { isBoss } from '../../shared/content';
 import { BUILD_SLOTS, MAP_HEIGHT, MAP_WIDTH, MILLI_TILES_PER_TILE, PATH_WAYPOINTS, TILE_SIZE_PX } from '../../shared/content/map';
 import type { Tile } from '../../shared/content/map';
 import type { ProjectileSnapshot, SimSnapshot, VillainSnapshot } from '../../shared/sim';
+import { isFusedHeroId } from '../../shared/sim/fusion';
 import type { FusedHeroId, HeroId, UnitId } from '../../shared/types';
 import { playSfx } from '../audio/sfx';
 import type { SiegeSession } from '../game/session';
@@ -177,6 +178,9 @@ export class Siege extends Scene {
       graphics.fillStyle(0x141826).fillRect(left + 1, top + 3, Math.max(2, squash.w - 2), 2);
       if (hero.promoted) {
         graphics.fillStyle(0xffe382).fillRect(baseX - 2, top - 2, 4, 2);
+      }
+      if (isFusedHeroId(hero.hero)) {
+        graphics.fillStyle(colors.trim).fillRect(baseX - 1, top + 3, 2, 2);
       }
     });
 

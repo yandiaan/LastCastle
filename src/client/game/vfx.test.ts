@@ -85,4 +85,17 @@ describe('SiegeVfx', () => {
     expect(vfx.getHeroSquash(0).w).toBeGreaterThan(8);
     expect(snap).toEqual(before);
   });
+
+  it('triggers a view-only fuse burst and respects reduced motion', () => {
+    const fuse: SimEvent = { type: 'fuse', slot: 0, with: 1, hero: 'flameArcher' };
+    const normal = new SiegeVfx();
+    normal.update(16, [fuse], emptySnapshot(), false);
+    expect(normal.getHeroSquash(0).w).toBeGreaterThan(8);
+    expect(normal.particles.filter((p) => p.active).length).toBeGreaterThanOrEqual(9);
+
+    const reduced = new SiegeVfx();
+    reduced.update(16, [fuse], emptySnapshot(), true);
+    expect(reduced.getHeroSquash(0)).toEqual({ w: 8, h: 9, offsetY: 0 });
+    expect(reduced.particles.some((p) => p.active)).toBe(false);
+  });
 });
