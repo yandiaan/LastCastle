@@ -1,372 +1,176 @@
-# 🏰 LAST CASTLE
+# LAST CASTLE
 
 > **Defend. Survive. Return Tomorrow.**
 
-LAST CASTLE is a daily pixel-art tower defense game that runs inside **Reddit Interactive Posts**, built on the Reddit Developer Platform (Devvit Web) for **Reddit's Game of the Day Hackathon 2026**.
+LAST CASTLE is a portrait, mobile-first, pixel-art tower defense that runs inside a Reddit Interactive Post (Devvit Web). Every day at 00:00 UTC a new **Siege** post appears. Everyone defends the same castle against the same 8 waves, with the same 4 heroes and the same daily modifier. **Wave 8 is a raid forged by yesterday's champion, the Warlord.** The top-ranked player who saves a raid attacks the whole community the next day, and is credited by username in the post title, splash, briefing and wave banner.
 
-Every day at **00:00 UTC** a new **Siege** post appears in the subreddit. Everyone defends the same castle against the same eight waves, and **the final wave is a raid designed by yesterday's champion: the Warlord.** Play well today, and tomorrow your army marches on every castle in the community.
-
-> **Status:** in development for the hackathon (deadline 2026-12-08 18:00 PST).
-> Product spec: [`docs/PRD.md`](docs/PRD.md) · Team task split: [`docs/TASKS.md`](docs/TASKS.md)
-
----
-
-## Table of Contents
-- [Why LAST CASTLE?](#why-last-castle)
-- [How to Play](#how-to-play)
-- [The Daily Siege](#the-daily-siege)
-- [Champion's Raid & the Warlord](#champions-raid--the-warlord)
-- [Heroes](#heroes)
-- [Fusion](#fusion)
-- [Villains](#villains)
-- [Elite Traits](#elite-traits)
-- [Daily Modifiers](#daily-modifiers)
-- [Scoring](#scoring)
-- [Reddit Integration](#reddit-integration)
-- [Accessibility](#accessibility)
-- [Tech Stack & Architecture](#tech-stack--architecture)
-- [Fair Play: Deterministic Replay](#fair-play-deterministic-replay)
-- [Getting Started (Development)](#getting-started-development)
-- [Project Structure](#project-structure)
-- [Contributing](#contributing)
-- [Team](#team)
-- [Credits & License](#credits--license)
-
----
-
-## Why LAST CASTLE?
-
-Most daily games only let a community **compete**. LAST CASTLE also lets it **create**. Each day's hardest wave is written by a real redditor, credited by username, and discussed in that day's comment thread. Every day you get three things:
-
-- **A new puzzle:** a new Warlord raid, a new set of 4 available heroes, and a new daily modifier.
-- **One fair shot:** a single ranked run per day, so a rank actually means something.
-- **A reason to come back:** *"Did my raid get chosen? How many castles did it break?"*
-
----
-
-## How to Play
-
-1. **Find today's Siege post** in the subreddit and tap **DEFEND**. The game opens in expanded view.
-2. **Read the briefing:** who the Warlord is, which units are coming, today's modifier, and which 4 heroes you can use.
-3. **Place heroes:** tap an empty **build slot** beside the path and choose a hero. Heroes cost gold.
-4. **Start the wave:** villains walk the path toward your castle and heroes attack automatically. Tap **Start Wave** early for bonus gold.
-5. **Spend gold between waves:**
-   - **Build** a new hero on an empty slot.
-   - **Promote** a hero for a stronger version with a new look.
-   - **Sell** a hero for 70% of the gold you spent on it.
-   - **Fuse** two compatible promoted heroes that sit next to each other. They glow when a fusion is possible.
-6. **Survive all 8 waves.** Wave 8 is the Warlord's raid.
-7. **Finish:** see your score and rank, **share** your result in the thread, then **Forge Your Raid** for a chance to become tomorrow's Warlord.
-
-### Controls
-| Action | Mobile | Desktop |
-|--------|--------|---------|
-| Build / Promote / Sell / Fuse | Tap slot or hero → tap option | Click slot or hero → click option |
-| Start next wave early | Tap **Start Wave** | Click **Start Wave** |
-| Speed 1× / 2× | Tap speed button | Click speed button |
-| Pause | Tap pause | Click pause |
-
-Everything is **tap-only**. No drag, pinch, or keyboard is required.
-
-### Your Castle
-- The castle has **20 HP**.
-- Each villain that reaches it deals leak damage: normal villains 1, heavy villains 2, bosses 5.
-- At 0 HP the siege ends.
-
-### First Time Playing?
-Your very first siege is an **unranked tutorial**. Wave 1 waits until you place your first hero, and a small pointer shows you where. After that, the **first siege of each day is your ranked run**. Practice is unlimited after the ranked run but never scored.
-
----
-
-## The Daily Siege
+Built for Reddit's Game of the Day Hackathon 2026.
 
 | | |
 |---|---|
-| **Reset** | Every day at 00:00 UTC (07:00 WIB · 16:00 PST) |
-| **Same for everyone** | Map, waves 1–7, hero rotation, modifier, and the Warlord raid |
-| **Waves 1–7** | Generated from the daily seed with a rising difficulty budget; wave 4 always brings a boss |
-| **Wave 8** | The Warlord's raid |
-| **Hero rotation** | 4 of the 6 heroes are available each day |
-| **Ranked runs** | **1 per day** (the first run you start). Leaving mid-run forfeits it, and the briefing warns you |
-| **Practice** | Unlimited after your ranked run, unscored |
+| App listing | https://developers.reddit.com/apps/last-castle |
+| Public demo post | TODO: demo post URL (see [`docs/DEMO.md`](docs/DEMO.md)) |
+| Demo video (< 1 min) | TODO: video URL |
+| Playtest subreddit | r/last_castle_dev |
+| Product spec | [`docs/PRD.md`](docs/PRD.md) · tasks: [`docs/TASKS.md`](docs/TASKS.md) · hackathon rules: [`docs/HACKATHON.md`](docs/HACKATHON.md) |
 
----
+## How to play
 
-## Champion's Raid & the Warlord
+Everything is tap-only.
 
-After your ranked run you can **forge a raid**:
+1. **Splash (in the feed).** Shows the Day number, today's Warlord, the top 3 and your status. Tap **DEFEND** to open the game in expanded mode.
+2. **Briefing.** See the Warlord and raid preview, today's modifier and today's 4 heroes. It says whether this run is ranked.
+3. **Siege.** Gold starts at 120. Tap a build slot (8 beside the path) to place one of today's heroes. Tap a placed hero to **promote** it or **sell** it (70% refund of gold spent). Tap **Start Wave** early for bonus gold, otherwise each build phase lasts 15 s. Speed (1×/2×) and pause are on the HUD.
+4. **Fuse.** Two promoted heroes in adjacent slots that match a recipe glow. Tap the glow and pay 60 gold to fuse them.
+5. **Survive 8 waves.** Castle HP is 20. A villain that reaches the castle deals leak damage (1 for most, 2 for Skeleton Brute / Orc Shieldbearer, 5 for bosses). 0 HP ends the run.
+6. **Result.** Score breakdown, rank, castle HP, **Share** (posts a comment as you, only after you tap and preview it), practice button.
+7. **Forge Your Raid.** After a ranked run, spend a 30-point budget on up to 12 villains (max 1 boss) and traits, then save. Saving again overwrites your raid for the day.
+8. **Tomorrow.** At rollover the best-ranked eligible player's raid becomes everyone's wave 8.
 
-- **Budget:** 30 points.
-- **Size:** up to 12 units, including at most 1 boss.
-- **Traits:** elite traits can be added to units; they are paid from the same budget.
-- **Changes:** saving again replaces your raid for that day.
+Your first-ever siege is an unranked tutorial: wave 1 waits until you place a hero.
 
-At the daily reset, the **highest-ranked player who saved a raid becomes the next Warlord.** Their raid becomes wave 8 for everyone, and their username appears on the post title, the splash screen, and the wave-8 banner:
+### Daily rules
 
-> **Day 13 — u/xyz leads the horde**
+- **One ranked run per UTC day.** The server locks it when the run starts (`HSETNX`), so abandoning forfeits it. Further runs that day are **practice**: unlimited, same seed and raid, never scored. Logged-out viewers can only practice.
+- **Same for everyone:** the seed is an FNV-1a hash of the date. It picks 4 of the 6 heroes, one modifier, and waves 1–7. Wave 4 always contains one seeded boss.
+- **Wave budgets** (raid-cost points, waves 1–7): `6, 9, 12, 16, 18, 22, 26`. Wave 8 is the Warlord's raid (30 points max).
+- **Score** (computed server-side by replaying your input log; the client score is advisory):
 
-Selection rules:
-- Nobody can be Warlord **two days in a row**. If #1 is ineligible, the title falls to #2, then #3, and so on.
-- If no eligible raid exists, a default raid is used.
+  ```
+  score = castleHP × 1000 + goldRemaining + Σ(raidCost of killed villains) × 10
+  ```
 
-The **Hall of Warlords** ranks every past raid by how much castle HP it destroyed on average. You can win the day as a defender, or go down in history as an attacker.
+  Ties go to the earliest submission. Streak counts consecutive days with a ranked run.
+- **Warlord selection at rollover:** walk the closing day's leaderboard from #1 down. The first player with a valid saved raid who was not Warlord the closing day wins. If nobody qualifies, the **default raid** is used (mod-configurable, otherwise a built-in raid).
+- **Raid stats:** per day the server tracks runs, HP destroyed, castles breached and castles fallen. The **Hall of Warlords** ranks days by average HP destroyed per run.
+- **Post title:** `Day N — u/name leads the horde`, or `Day N — The horde returns` when there is no Warlord.
+- Share template:
+  ```
+  🏰 LAST CASTLE · Day 13
+  Survived u/xyz's raid · ❤️❤️❤️🖤 18/20 HP
+  Score 48,210 · Rank #4
+  ```
 
----
+## Roster
 
-## Heroes
+Generated from `src/shared/content/index.ts`. Distances in tiles, intervals in seconds (30 ticks/s). Damage shown as base → promoted.
 
-Two damage types:
-- **Physical** damage is reduced by armor.
-- **Magic** damage ignores armor.
+### Heroes
 
-Ghosts are immune to physical damage. Flying villains can only be hit by heroes that target air.
+| Hero | Cost | Promote cost | Role | Damage | Interval | Range | Hits air | Special | Promoted name |
+|---|---|---|---|---|---|---|---|---|---|
+| Rogue | 50 | 60 | Physical, fast single target | 5 → 7 | 0.7 | 2.5 | yes | +2 → +4 gold per kill | Shadowblade |
+| Ranger | 60 | 72 | Physical, ranged | 8 | 0.6 | 3.5 | yes | 1 → 2 arrows | Veteran Ranger |
+| Knight | 70 | 84 | Physical, melee cleave | 14 → 20 | 1.0 | 1.2 → 1.5 | no | Hits all villains in radius | Champion |
+| Frost Mage | 80 | 96 | Magic, control | 4 → 6 | 1.0 | 3.0 | yes | Slow 35% for 1.5 s; promoted slow is an area (r 1.0) | Archmage |
+| Cleric | 80 | 96 | Support | none | — | adjacent slots | — | Aura +25% → +40% attack speed | High Cleric |
+| Pyromancer | 90 | 108 | Magic, AoE | 10 → 14 | 1.4 | 3.0 | yes | AoE r 1.0, burn 3 → 5 dmg/s for 3 s | Flamecaller |
 
-Numbers are launch values and may be rebalanced.
+Physical damage is reduced by flat armor (minimum 1). Magic ignores armor. Burn ignores armor.
 
-| Hero | Cost | Type | Role | Hits air | Promote → |
-|------|------|------|------|:--------:|-----------|
-| 🗡️ **Rogue** | 50 | Physical | Cheap fighter that earns extra gold per kill | ✅ | Shadowblade |
-| 🏹 **Ranger** | 60 | Physical | Long range, fast single-target | ✅ | Veteran Ranger (2 arrows) |
-| 🛡️ **Knight** | 70 | Physical | Short-range cleave that hits everything near it | ❌ | Champion |
-| ❄️ **Frost Mage** | 80 | Magic | Slows enemies | ✅ | Archmage (area slow) |
-| ✨ **Cleric** | 80 | Support | Adjacent heroes attack faster | — | High Cleric |
-| 🔥 **Pyromancer** | 90 | Magic | Area blasts + burn | ✅ | Flamecaller |
+### Fusion recipes (fee 60 gold, both heroes must be promoted and adjacent)
 
-**Economy:**
-- You start with 120 gold.
-- You earn gold from villain bounties, an end-of-wave bonus, and starting waves early.
-- Promoting costs about 1.2× the hero's base price.
+| Recipe | Result | Damage | Interval | Range | Effect |
+|---|---|---|---|---|---|
+| Ranger + Pyromancer | Flame Archer | 16 phys | 0.6 | 4.0 | Fire arrows: hit + burn 5 dmg/s for 3 s |
+| Knight + Cleric | Paladin | 26 phys | 1.0 | 1.5 | Cleave + aura +40% attack speed; heals castle 1 HP at the end of each wave (max 3 per run) |
+| Frost Mage + Pyromancer | Storm Sage | 12 magic | 1.0 | 3.0 | Chain lightning, 4 jumps, hits air |
+| Rogue + Ranger | Shadow Hunter | 14 phys | 0.6 | 3.5 | Pierces Ghost immunity, +6 gold per kill |
 
----
+A fusion needs both heroes in today's rotation of 4.
 
-## Fusion
+### Villains
 
-Two **promoted** heroes in **adjacent** slots that match a recipe will **glow**. Tap the glow and pay 60 gold to fuse them into one legendary hero. The fused hero frees up a slot.
+| Villain | HP | Speed (tiles/s) | Armor | Bounty | Raid cost | Leak dmg | Trait | In daily waves and raid editor |
+|---|---|---|---|---|---|---|---|---|
+| Goblin | 30 | 1.0 | 0 | 3 | 1 | 1 | — | yes |
+| Wolf Rider | 45 | 1.8 | 0 | 5 | 2 | 1 | Fast | yes |
+| Imp | 25 | 1.3 | 0 | 4 | 2 | 1 | Flying | yes |
+| Skeleton Brute | 160 | 0.6 | 2 | 10 | 4 | 2 | Tank | yes |
+| Ghost | 70 | 1.0 | 0 | 7 | 3 | 1 | Physical immune | yes |
+| Orc Shieldbearer | 110 | 0.8 | 5 | 8 | 4 | 2 | High armor | content only, not enabled |
+| Slime | 60 | 0.9 | 0 | 6 | 3 | 1 | Splits into 2 × 20 HP | content only, not enabled |
+| Dark Priest | 80 | 0.8 | 0 | 9 | 4 | 1 | Heals allies r 1.5 for 5 HP/s | content only, not enabled |
+| Necromancer (boss) | 900 | 0.5 | 1 | 50 | 12 | 5 | Summons a Goblin every 4 s | yes |
+| Ogre Warlord (boss) | 1400 | 0.45 | 4 | 60 | 12 | 5 | Stomp: stuns heroes r 1.5 for 1 s every 6 s | content only, not enabled |
 
-| Recipe | Result | Effect |
-|--------|--------|--------|
-| Ranger + Pyromancer | 🔥🏹 **Flame Archer** | Long-range fire arrows that burn through armor |
-| Knight + Cleric | ⚜️ **Paladin** | Cleave + aura; heals the castle after each wave (max 3 per run) |
-| Frost Mage + Pyromancer | ⚡ **Storm Sage** | Chain lightning that jumps between 4 targets, hits air |
-| Rogue + Ranger | 🌑 **Shadow Hunter** | Pierces Ghost immunity, big gold per kill |
+"Enabled" follows `ENABLED_VILLAINS`, `ENABLED_BOSSES`, `ENABLED_TRAITS` in `src/shared/daily/index.ts`.
 
-The daily hero rotation decides which fusions are even possible today.
+### Elite traits (raid editor and seeded waves)
 
----
+| Trait | Raid cost | Effect | Enabled |
+|---|---|---|---|
+| Swift | +1 | Speed × 1.4 | yes |
+| Shielded | +2 | Absorbs the first 40 damage | yes |
+| Armored | +1 | +3 armor | content only |
+| Regenerating | +1 | Heals 2% max HP/s | content only |
 
-## Villains
+Bosses cannot take traits.
 
-| Villain | Raid cost | What to know |
-|---------|:---------:|--------------|
-| **Goblin** | 1 | Weak, arrives in crowds |
-| **Wolf Rider** | 2 | Very fast on the ground |
-| **Imp** | 2 | **Flying**: Knights can't reach it |
-| **Skeleton Brute** | 4 | Huge HP, slow, light armor |
-| **Orc Shieldbearer** | 4 | Heavy armor. Bring magic or burn |
-| **Ghost** | 3 | **Immune to physical damage** |
-| **Slime** | 3 | Splits into two small slimes when killed |
-| **Dark Priest** | 4 | Heals nearby villains. Kill it first |
-| 👑 **Necromancer** | 12 | Boss. Raises goblins behind it |
-| 👑 **Ogre Warlord** | 12 | Boss. Stomps and stuns nearby heroes |
-
----
-
-## Elite Traits
-
-Traits can be added to any non-boss villain, by the daily generator or by a Warlord's raid.
-
-| Trait | Raid cost | Effect |
-|-------|:---------:|--------|
-| 💨 **Swift** | +1 | 40% faster |
-| 🛡️ **Armored** | +1 | +3 armor |
-| 🔵 **Shielded** | +2 | A bubble absorbs the first 40 damage |
-| 💚 **Regenerating** | +1 | Heals 2% of max HP per second |
-
----
-
-## Daily Modifiers
-
-One modifier applies to everyone each day:
+### Daily modifiers (one per day)
 
 | Modifier | Effect |
-|----------|--------|
-| 🌙 **Night** | Hero range −20% |
-| 💰 **Gold Rush** | Bounties +30% |
-| 🐜 **Swarm** | 40% more villains, 30% less HP each |
-| ⚙️ **Iron Tide** | All villains +1 armor |
-| ⏩ **Haste** | Villains 20% faster, wave bonus +25 gold |
-| 🙏 **Blessing** | +40 starting gold |
+|---|---|
+| Night | Hero range −20% |
+| Gold Rush | Bounty +30% |
+| Swarm | Unit count +40%, HP −30% |
+| Iron Tide | All villains +1 armor |
+| Haste | Villains +20% speed, wave bonus +25 gold |
+| Blessing | Starting gold +40 |
 
----
+### Economy
 
-## Scoring
+Starting gold 120 · end-of-wave bonus `20 + 5 × wave` · early start +5 gold per remaining second (max +40) · promote ≈ 1.2 × cost · sell refunds 70% of gold spent · fusion fee 60.
 
-```
-score = castle HP × 1000  +  gold remaining  +  (raid cost of every villain killed × 10)
-```
+## Moderator tools
 
-- Protecting the castle matters most. Spending efficiently and killing tough villains break the ties.
-- Equal scores are ranked by earliest submission.
-- Scores are **calculated by the server** by replaying your run. See [Fair Play](#fair-play-deterministic-replay).
+Subreddit menu items from `devvit.json` (moderators only):
 
----
+| Menu item | What it does |
+|---|---|
+| **LAST CASTLE: Advance to next day** | Runs the same rollover as the cron: picks the Warlord, builds the next day's spec, creates the post, then navigates to it. |
+| **LAST CASTLE: Set default raid** | Opens a form to save the fallback raid JSON used when no Warlord is eligible (budget ≤ 30, ≤ 12 units, ≤ 1 boss). |
+| **LAST CASTLE: Create today's post** | Creates, or navigates to, the post for the active day. |
 
-## Reddit Integration
+The app also creates the active day's post on install, and a scheduler task (`daily-rollover`, cron `0 0 * * *`) advances the day at 00:00 UTC.
 
-LAST CASTLE is built around Reddit's own social features instead of decorating a generic game with Reddit branding.
+## Tech stack and architecture
 
-| Feature | How it works |
-|---------|--------------|
-| **Interactive Posts** | Each day is a post. The inline splash shows the Warlord, top 3, and your status; the full game opens in expanded view |
-| **Daily post** | Created automatically by the Devvit Scheduler at 00:00 UTC |
-| **Discussion thread** | Each day's comments become the strategy thread for that day's raid |
-| **Community-made content** | The final wave is authored by a redditor and credited by username |
-| **Share as comment** | One tap posts your result card as a comment from your account, always after you confirm |
-| **Leaderboards** | Today's ranking + the all-time Hall of Warlords |
-| **Moderator tools** | *Advance to next day* (great for demos) and *Set default raid* |
-
-Example share comment:
-```
-🏰 LAST CASTLE · Day 13
-Survived u/xyz's raid · ❤️❤️❤️🖤 18/20 HP
-Score 48,210 · Rank #4
-```
-
----
-
-## Accessibility
-
-- Designed **portrait-first** for phones. On desktop the same layout is centred.
-- Tap targets are at least 44 × 44 px. Every action is tap-only.
-- Damage types and air/ghost rules are shown with **icons**, not only colour.
-- **Sound toggle** and **reduced-motion toggle**. The reduced-motion toggle turns off screen shake and flashes.
-- Hand-drawn pixel art with one shared palette, for high readability at small sizes.
-
----
-
-## Tech Stack & Architecture
-
-| Layer | Technology |
-|-------|-----------|
-| Platform | [Reddit Devvit Web](https://developers.reddit.com/docs) (Interactive Posts) |
-| Game client | [Phaser](https://phaser.io/) + TypeScript + Vite |
-| Inline splash | Lightweight HTML/CSS/TS (no game engine) for an instant first paint |
-| Server | Devvit Web server: `/api/*` endpoints for the client, `/internal/*` for scheduler and mod menu |
-| Persistence | Devvit Redis (sorted sets for leaderboards, hashes for runs, raids, and users) |
-| Shared logic | `src/shared/sim`: one deterministic TypeScript simulation used by both the client and the server |
+- **Platform:** Reddit Devvit Web (`@devvit/web`), inline splash plus expanded game entrypoint, Devvit Redis, scheduler, `submitCustomPost`, `submitComment` as the user.
+- **Client:** Phaser (siege scene) plus plain DOM screens (briefing, result, raid editor, leaderboards), Vite. The inline splash is plain HTML/CSS/TS with no Phaser.
+- **Server:** Hono under `/api/*` (client) and `/internal/*` (scheduler, menu, forms, triggers).
+- **Deterministic shared sim** (`src/shared/sim`): fixed 30 ticks/s, integer-only state (milli-tiles, basis points), seeded mulberry32, no `Date` or `Math.random`. The client plays it live and logs inputs; the server **replays the input log** to compute and verify the score. Daily content (`src/shared/daily`) is also pure: the same date always yields the same spec.
+- **Redis:** keys are all built in `src/server/core/keys.ts`.
 
 ```
- Reddit feed                      Expanded view                      Devvit server
-┌──────────────┐  DEFEND   ┌───────────────────────┐   fetch   ┌──────────────────────────┐
-│ Inline splash │ ───────▶ │ Briefing → Siege       │ ────────▶ │ /api/today  /api/run/*   │
-│ (HTML/CSS)    │          │ (Phaser + shared/sim)  │           │ /api/raid   /api/share   │
-└──────────────┘          │ → Result → Raid editor  │ ◀──────── │ replay(shared/sim) ─▶ Redis│
-                           └───────────────────────┘            │ Scheduler 00:00 UTC:     │
-                                                                │  pick Warlord, new post  │
-                                                                └──────────────────────────┘
+src/shared/   types (frozen contracts), sim, content, daily, share template
+src/server/   api/, core/, lifecycle/ (Warlord selection, parsing), routes/
+src/client/   splash.*, game.*, scenes/, game/ (siege HUD, VFX), screens/, ui/, audio/
+tools/        balance/ (headless balance simulator), determinism/ (replay harness)
+devvit.json   entrypoints, permissions, scheduler, menu, forms, triggers
 ```
 
----
+## Development
 
-## Fair Play: Deterministic Replay
+Requires Node 24+ and a Reddit developer account (`npm run login`).
 
-Leaderboards are only fun if they're honest:
-
-- The simulation runs at a **fixed 30 ticks per second**.
-- It uses **integer math only**: no floating-point trigonometry and no wall-clock time.
-- It uses a **seeded random number generator**.
-- During a run the client records only your **inputs** (build, promote, sell, fuse, start wave) and the tick they happened on.
-- On submit, the **server replays those inputs** through the exact same simulation code and computes the score itself. A tampered or impossible log is rejected.
-- The ranked run is locked at start, so refreshing doesn't give you another try.
-- A determinism test harness replays thousands of randomized runs to guarantee the client and server always agree.
-
----
-
-## Getting Started (Development)
-
-> Commands below follow the official Devvit Web Phaser template. They will be finalised once the project is scaffolded (task X-01 in [`docs/TASKS.md`](docs/TASKS.md)).
-
-### Prerequisites
-- [Node.js](https://nodejs.org/) LTS (22.x recommended)
-- A Reddit account with access to the [Reddit Developer Platform](https://developers.reddit.com/)
-- A test subreddit you moderate (for judging: **public, fewer than 200 members**, or with `devvit-dev-bot` installed)
-
-### Setup
-```bash
-git clone https://github.com/yandiaan/LastCastle.git
-cd LastCastle
-git checkout dev
-npm install
-npx devvit login        # one-time Reddit authentication
-```
-
-### Run on Reddit (playtest)
-```bash
-npm run dev             # builds and starts a Devvit playtest in your test subreddit
-```
-Open the playtest link, create a Siege post from the subreddit menu, and play it in the browser or the Reddit mobile app.
-
-### Useful scripts (planned)
-| Script | Purpose |
-|--------|---------|
-| `npm run dev` | Playtest on Reddit with live reload |
-| `npm run build` | Production build of client + server |
-| `npm run test` | Unit tests for the simulation |
-| `npm run test:determinism` | Replay 1,000 randomized runs and fail on any desync |
-| `npm run balance` | Headless balance simulator report |
-
----
-
-## Project Structure
-
-```
-LastCastle/
-├── docs/
-│   ├── PRD.md               # Product requirements (source of truth)
-│   └── TASKS.md             # Task split for the two-person team
-├── src/
-│   ├── shared/
-│   │   ├── sim/             # Deterministic game simulation (client + server)
-│   │   ├── content/         # Hero, villain, trait, fusion, and map data
-│   │   ├── daily/           # Seed → hero rotation, modifier, waves 1–7
-│   │   └── types.ts         # Shared contracts
-│   ├── client/
-│   │   ├── splash/          # Inline entry (no Phaser)
-│   │   ├── game/            # Phaser siege scene, HUD, VFX, tutorial
-│   │   ├── screens/         # Briefing, result, raid editor, leaderboards
-│   │   └── assets/          # Sprites, tiles, UI kit, SFX
-│   └── server/              # API, scheduler rollover, mod menu actions
-├── tools/
-│   └── balance/             # Headless batch simulator
-├── devvit.json              # Devvit app configuration
-└── README.md
-```
-
----
-
-## Contributing
-
-- **Branches:** `dev` is the integration branch. Work on feature branches (`feat/<area>-<short-name>`) and open a PR into `dev`.
-- **Contracts:** `src/shared/types.ts` is frozen. Changes need approval from both devs.
-- **Determinism:** any change touching `src/shared/sim` must pass `npm run test:determinism`.
-- **Definition of Done:** strict TypeScript, tested on at least one real phone via playtest, and reviewed by the other dev.
-
----
+| Command | Purpose |
+|---|---|
+| `npm install` | Install dependencies |
+| `npm run dev` | `devvit playtest` against the playtest subreddit (`r/last_castle_dev`) |
+| `npm run build` | Vite build of client and server |
+| `npm test` | Vitest unit tests |
+| `npm run type-check` | TypeScript project build |
+| `npm run lint` | ESLint |
+| `npm run balance -- --days 14` | Headless balance simulator; see `tools/balance/run.ts` for `--strategies`, `--raids`, `--json`, `--md` |
+| `npm run determinism -- --count N` | Replays randomized input logs twice and reports desyncs |
+| `npx devvit upload` | Upload a new app version (`npm run deploy` runs type-check and lint first) |
+| `npx devvit install <subreddit>` | Install the app in a subreddit |
 
 ## Team
 
-| Role | Responsibilities |
-|------|------------------|
-| **Dev A — Game** | Simulation, heroes and villains, Phaser rendering, HUD, tutorial, character/map/castle art, balancing |
-| **Dev B — Platform** | Server, Redis, daily system, Warlord rollover, leaderboards, splash and screens, raid editor, UI kit, SFX, submission |
+TODO: team names and Reddit usernames (Dev A: game / Dev B: platform per `docs/TASKS.md`).
 
----
+## License
 
-## Credits & License
-
-- All pixel art and animation are hand-made by the team.
-- Built with [Reddit Devvit](https://developers.reddit.com/) and [Phaser](https://phaser.io/).
-- Third-party assets, if any, will be listed here with their licenses.
-- License: TBD.
-
-*Made for Reddit's Game of the Day Hackathon 2026.*
+BSD-3-Clause. See [`LICENSE`](LICENSE). Third-party asset credits: TODO confirm none beyond the open-source dependencies.
