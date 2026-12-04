@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "outDir": "../../dist/types/balance",
+    "tsBuildInfoFile": "../../dist/types/balance/tsconfig.tsbuildinfo",
+    "rootDir": "../.."
+  },
+  "include": ["./**/*.ts", "../../src/shared/**/*.ts"],
+  "exclude": ["../../src/shared/**/*.test.ts"]
+}

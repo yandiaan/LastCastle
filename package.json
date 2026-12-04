@@ -6,7 +6,9 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
+    "balance": "vite-node -c tools/balance/vite.config.ts tools/balance/run.ts --",
     "deploy": "npm run test:types && npm run lint && devvit upload",
+    "determinism": "vite-node -c tools/determinism/vite.config.ts tools/determinism/run.ts --",
     "dev": "devvit playtest",
     "launch": "npm run deploy && devvit publish",
     "lint": "eslint 'src/**/*.{ts,tsx}'",
