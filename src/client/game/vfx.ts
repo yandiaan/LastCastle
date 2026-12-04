@@ -346,6 +346,10 @@ export class SiegeVfx {
     return Math.floor(this.elapsedMs / 320) % 2 === 0 ? 0 : 1;
   }
 
+  getElapsedMs(): number {
+    return this.elapsedMs;
+  }
+
   isVillainFlashing(id: number): boolean {
     if (this.lastReducedMotion) return false;
     const remaining = this.villainHitMs.get(id) ?? 0;
