@@ -1,0 +1,111 @@
+/*
+ * LAST CASTLE — Design Tokens
+ * IMPORTANT: Palette hex values MUST be kept in sync with src/client/ui/palette.ts.
+ */
+
+@font-face {
+  font-family: 'Silkscreen';
+  src: url('./fonts/Silkscreen-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Silkscreen';
+  src: url('./fonts/Silkscreen-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Palette — Night blues */
+  --lc-void: #0b0c14;
+  --lc-night-deep: #141826;
+  --lc-night-mid: #1f273d;
+  --lc-night-light: #324163;
+
+  /* Palette — Stone / castle greys */
+  --lc-stone-shadow: #22232c;
+  --lc-stone-dark: #353746;
+  --lc-stone-mid: #54586c;
+  --lc-stone-light: #9ca2b8;
+  --lc-stone-pale: #c9cfe0;
+
+  /* Palette — Parchment */
+  --lc-parchment-dark: #c4b08b;
+  --lc-parchment: #e6d8bc;
+  --lc-parchment-light: #f7f0e2;
+
+  /* Palette — Torch orange / gold */
+  --lc-torch-dark: #8c3b14;
+  --lc-torch-orange: #d96b1f;
+  --lc-torch-gold: #f2b632;
+  --lc-torch-bright: #ffe382;
+
+  /* Palette — Blood red */
+  --lc-blood-dark: #6b1622;
+  --lc-blood-red: #b82535;
+  --lc-blood-bright: #e84855;
+
+  /* Palette — Slime green */
+  --lc-slime-dark: #1e522d;
+  --lc-slime-green: #3fa34d;
+  --lc-slime-bright: #82d96c;
+
+  /* Palette — Frost cyan */
+  --lc-frost-dark: #1e5a73;
+  --lc-frost-cyan: #45b6d6;
+  --lc-frost-bright: #9be8f5;
+
+  /* Palette — Magic purple */
+  --lc-magic-dark: #3e2059;
+  --lc-magic-purple: #7c42b0;
+  --lc-magic-bright: #c285f0;
+
+  /* Semantic roles */
+  --lc-bg: var(--lc-void);
+  --lc-column-bg: var(--lc-night-deep);
+  --lc-surface: var(--lc-stone-dark);
+  --lc-surface-raised: var(--lc-night-mid);
+  --lc-surface-inset: var(--lc-stone-shadow);
+  --lc-border: var(--lc-stone-mid);
+  --lc-border-strong: var(--lc-void);
+  --lc-text: var(--lc-parchment);
+  --lc-text-strong: var(--lc-parchment-light);
+  --lc-text-muted: var(--lc-stone-light);
+  --lc-text-on-gold: var(--lc-void);
+  --lc-focus: var(--lc-torch-bright);
+
+  /* Typography */
+  --lc-font-pixel: 'Silkscreen', 'Courier New', Courier, monospace;
+  --lc-font-mono: 'Silkscreen', ui-monospace, 'Cascadia Mono', 'Courier New', monospace;
+  --lc-text-xs: 11px;
+  --lc-text-sm: 12px;
+  --lc-text-md: 14px;
+  --lc-text-lg: 18px;
+  --lc-text-xl: 22px;
+  --lc-text-2xl: 28px;
+
+  /* Spacing (4px pixel grid) */
+  --lc-space-1: 4px;
+  --lc-space-2: 8px;
+  --lc-space-3: 12px;
+  --lc-space-4: 16px;
+  --lc-space-5: 20px;
+  --lc-space-6: 24px;
+  --lc-space-8: 32px;
+
+  /* Layout & interaction */
+  --lc-px: 2px;
+  --lc-tap-min: 44px;
+  --lc-col-min: 360px;
+  --lc-col-max: 440px;
+
+  /* Layering */
+  --lc-z-base: 1;
+  --lc-z-sticky: 20;
+  --lc-z-modal: 50;
+  --lc-z-toast: 100;
+}
