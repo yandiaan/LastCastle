@@ -2,6 +2,8 @@ import {
   BUILD_PHASE_TICKS,
   EARLY_START_GOLD_PER_SECOND,
   EARLY_START_MAX_GOLD,
+  FUSED_HERO_STATS,
+  FUSION_FEE,
   HERO_STATS,
   MODIFIER_EFFECTS,
   SELL_REFUND_BP,
@@ -20,6 +22,7 @@ import {
   type RunResult,
   type SpawnSpec,
 } from '../types';
+import { getFusablePartners, getFusionResult, isFusedHeroId } from './fusion';
 import { resolveProjectileImpact, tickHero } from './heroes';
 import { floorBp } from './math';
 import { CASTLE_POS, TOTAL_PATH_LENGTH, positionAtProgress } from './path';
@@ -96,6 +99,7 @@ const createSimInternal = (
     waitingForFirstBuild: config.isTutorial,
     gold: startingGold,
     castleHp: CASTLE_MAX_HP,
+    castleHpHealed: 0,
     killedRaidCost: 0,
     hpLostWave8: 0,
     done: false,
@@ -182,12 +186,7 @@ const createSimInternal = (
         if (heroEntity.fused || heroEntity.promoted) {
           return { ok: false, reason: 'hero is already promoted' };
         }
-        if (
-          heroEntity.hero === 'flameArcher' ||
-          heroEntity.hero === 'paladin' ||
-          heroEntity.hero === 'stormSage' ||
-          heroEntity.hero === 'shadowHunter'
-        ) {
+        if (isFusedHeroId(heroEntity.hero)) {
           return { ok: false, reason: 'fused hero cannot be promoted' };
         }
         const promoteCost = getBasePromoteCost(heroEntity.hero);
@@ -217,8 +216,37 @@ const createSimInternal = (
         return { ok: true };
       }
 
-      case 'fuse':
-        return { ok: false, reason: 'fusion not implemented' };
+      case 'fuse': {
+        const { slot, with: partner } = cmd;
+        if (!isValidSlot(slot) || !isValidSlot(partner)) {
+          return { ok: false, reason: 'invalid slot' };
+        }
+        const first = state.heroes[slot];
+        const second = state.heroes[partner];
+        if (!first || !second) {
+          return { ok: false, reason: 'both slots must contain a hero' };
+        }
+        const hero = getFusionResult(state.heroes, slot, partner);
+        if (!hero) {
+          return { ok: false, reason: 'slots cannot fuse' };
+        }
+        if (state.gold < FUSION_FEE) {
+          return { ok: false, reason: 'not enough gold' };
+        }
+
+        state.gold -= FUSION_FEE;
+        state.heroes[slot] = {
+          hero,
+          promoted: true,
+          fused: true,
+          totalSpent: first.totalSpent + second.totalSpent + FUSION_FEE,
+          cooldown: Math.max(first.cooldown, second.cooldown),
+          stunTicksLeft: Math.max(first.stunTicksLeft, second.stunTicksLeft),
+        };
+        state.heroes[partner] = null;
+        emit({ type: 'fuse', slot, with: partner, hero });
+        return { ok: true };
+      }
 
       case 'startWave': {
         if (state.phase !== 'build') {
@@ -373,6 +401,16 @@ const createSimInternal = (
 
     // 7. Check wave completion
     if (state.spawnQueue.length === 0 && state.villains.length === 0 && !state.done) {
+      const heal = FUSED_HERO_STATS.paladin.castleHeal;
+      if (heal && state.heroes.some((hero) => hero?.hero === 'paladin')) {
+        const restored = Math.min(
+          heal.hpPerWave,
+          CASTLE_MAX_HP - state.castleHp,
+          heal.maxPerRun - state.castleHpHealed,
+        );
+        state.castleHp += restored;
+        state.castleHpHealed += restored;
+      }
       emit({ type: 'waveEnd', waveIndex: state.waveIndex });
 
       const extraWaveGold =
@@ -393,13 +431,13 @@ const createSimInternal = (
   };
 
   const snapshot = (): SimSnapshot => {
-    const heroes: (HeroSnapshot | null)[] = state.heroes.map((hero) =>
+    const heroes: (HeroSnapshot | null)[] = state.heroes.map((hero, slot) =>
       hero
         ? {
             hero: hero.hero,
             promoted: hero.promoted,
             cooldown: hero.cooldown,
-            fusablePartners: [],
+            fusablePartners: getFusablePartners(state, slot),
           }
         : null,
     );

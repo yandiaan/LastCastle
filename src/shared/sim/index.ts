@@ -77,3 +77,4 @@ export type Sim = {
 };
 
 export { createSim, replay } from './sim';
+export { getFusablePartners } from './fusion';

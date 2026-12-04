@@ -68,6 +68,8 @@ export type ProjectileEntity = {
   targetsAir: boolean;
   piercesPhysicalImmunity: boolean;
   extraGoldPerKill: number;
+  chainJumps: number;
+  chainRange: number;
   aoeRadius: number;
   slow: { bp: number; durationTicks: number; radius: number } | null;
   burn: { damagePerSecond: number; durationTicks: number } | null;
@@ -86,6 +88,7 @@ export type SimState = {
   waitingForFirstBuild: boolean;
   gold: number;
   castleHp: number;
+  castleHpHealed: number;
   killedRaidCost: number;
   hpLostWave8: number;
   done: boolean;

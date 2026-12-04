@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { HERO_STATS, MODIFIER_IDS } from '../content/index';
 import { FIXTURE_DAILY_SPEC } from '../content/fixtures';
-import { SLOT_COUNT, type Command, type InputLog } from '../types';
-import { createSim, replay, type SimConfig } from './index';
+import { SLOT_COUNT, WAVE_COUNT, type Command, type FusedHeroId, type InputLog, type WaveSpec } from '../types';
+import { createSim, getFusablePartners, replay, type SimConfig, type SimSnapshot } from './index';
 import { createRng, nextInt, nextUint32 } from './rng';
 
 const scriptedWinningLog = (): InputLog => [
@@ -144,4 +144,193 @@ describe('determinism and replay equivalence (A-02..A-04)', () => {
       expect(resA.outcome).toBe(finalLive.phase === 'victory' ? 'victory' : 'defeat');
     }
   }, 25_000);
+});
+
+const fusionRun = (
+  heroes: SimConfig['heroes'],
+  combatWaves: readonly WaveSpec['units'][] = [],
+) => {
+  const waves = Array.from({ length: WAVE_COUNT }, (_, index) => ({ units: combatWaves[index - 4] ?? [] }));
+  const config: SimConfig = {
+    ...FIXTURE_DAILY_SPEC,
+    heroes,
+    waves,
+    raid: waves[WAVE_COUNT - 1] ?? { units: [] },
+    isTutorial: false,
+  };
+  const sim = createSim(config);
+  const log: InputLog = [];
+  const apply = (cmd: Command) => {
+    const { tick } = sim.snapshot();
+    expect(sim.apply(cmd)).toEqual({ ok: true });
+    log.push({ tick, cmd });
+  };
+  const fund = (waveCount: number) => {
+    for (let index = 0; index < waveCount; index += 1) {
+      apply({ type: 'startWave' });
+      sim.step();
+    }
+  };
+  const promotePair = (slot: number, partner: number) => {
+    apply({ type: 'build', slot, hero: heroes[0] });
+    apply({ type: 'build', slot: partner, hero: heroes[1] });
+    apply({ type: 'promote', slot });
+    apply({ type: 'promote', slot: partner });
+  };
+  const fuse = (hero: FusedHeroId, slot: number, partner: number) => {
+    const before = sim.snapshot();
+    expect(before.heroes[slot]?.fusablePartners).toEqual([partner]);
+    expect(before.heroes[partner]?.fusablePartners).toEqual([slot]);
+    apply({ type: 'fuse', slot, with: partner });
+    const after = sim.snapshot();
+    expect(after.gold).toBe(before.gold - 60);
+    expect(after.heroes[slot]).toMatchObject({ hero, fusablePartners: [] });
+    expect(after.heroes[partner]).toBeNull();
+    expect(after.events).toContainEqual({ type: 'fuse', slot, with: partner, hero });
+  };
+  const finish = (observe: (snap: SimSnapshot) => void) => {
+    let final = sim.snapshot();
+    while (!sim.done && final.tick < 10_000) {
+      if (final.phase === 'build') apply({ type: 'startWave' });
+      sim.step();
+      final = sim.snapshot();
+      observe(final);
+    }
+    const result = replay(config, log);
+    expect(replay(config, log)).toEqual(result);
+    expect(final.phase).toBe('victory');
+    expect(result).toMatchObject({
+      outcome: 'victory', castleHp: final.castleHp, ticks: final.tick, goldRemaining: final.gold,
+    });
+    return result;
+  };
+  return { sim, apply, fund, promotePair, fuse, finish };
+};
+
+describe('fusion replay equivalence (A-12)', () => {
+  it('replays Flame Archer physical damage followed by armor-ignoring burn', () => {
+    const fight = fusionRun(['ranger', 'pyromancer', 'frostMage', 'knight'], [
+      [{ unit: 'orcShieldbearer', traits: ['armored'] }],
+    ]);
+    fight.fund(4);
+    fight.promotePair(0, 1);
+    fight.fuse('flameArcher', 0, 1);
+    const hits: number[] = [];
+    const result = fight.finish((snap) => {
+      for (const event of snap.events) if (event.type === 'hit') hits.push(event.damage);
+    });
+    expect(hits.slice(0, 3)).toEqual([8, 1, 1]);
+    expect(result.killedRaidCost).toBe(5);
+  });
+
+  it('replays Paladin cleave, adjacent aura and a run-wide cap of 3 actual castle HP', () => {
+    const ghosts: WaveSpec['units'] = [{ unit: 'ghost', traits: [] }, { unit: 'ghost', traits: [] }];
+    const fight = fusionRun(['cleric', 'knight', 'ranger', 'rogue'], [
+      [{ unit: 'skeletonBrute', traits: [] }, { unit: 'skeletonBrute', traits: [] }, ...ghosts],
+      ghosts, ghosts, ghosts,
+    ]);
+    fight.fund(4);
+    fight.promotePair(1, 0);
+    fight.fuse('paladin', 0, 1);
+    fight.apply({ type: 'build', slot: 1, hero: 'ranger' });
+    let leakedHp = 0;
+    let cleavedTwo = false;
+    let sawAura = false;
+    const healedByWave: number[] = [];
+    const result = fight.finish((snap) => {
+      const hits = snap.events.filter((event) => event.type === 'hit' && event.damage === 24);
+      if (hits.length === 2) cleavedTwo = true;
+      if (snap.heroes[1]?.cooldown === 12) sawAura = true;
+      for (const event of snap.events) {
+        if (event.type === 'leak') leakedHp += event.damage;
+        if (event.type === 'waveEnd') healedByWave.push(snap.castleHp - (20 - leakedHp));
+      }
+    });
+    expect(cleavedTwo).toBe(true);
+    expect(sawAura).toBe(true);
+    expect(healedByWave).toEqual([1, 2, 3, 3]);
+    expect(result.hpLostWave8).toBe(2);
+  });
+
+  it('replays Storm Sage chaining magic into 5 distinct flying targets', () => {
+    const imps: WaveSpec['units'] = Array.from({ length: 6 }, () => ({ unit: 'imp', traits: ['armored'] }));
+    const fight = fusionRun(['frostMage', 'pyromancer', 'ranger', 'knight'], [imps]);
+    fight.fund(4);
+    fight.promotePair(6, 7);
+    fight.fuse('stormSage', 6, 7);
+    let mostHits = 0;
+    fight.finish((snap) => {
+      const hits = snap.events.flatMap((event) => event.type === 'hit' ? [event] : []);
+      expect(hits.every((hit) => hit.damage === 12)).toBe(true);
+      expect(new Set(hits.map((hit) => hit.id)).size).toBe(hits.length);
+      mostHits = Math.max(mostHits, hits.length);
+    });
+    expect(mostHits).toBe(5);
+  });
+
+  it('replays Shadow Hunter killing a Ghost and collecting 6 bonus gold', () => {
+    const fight = fusionRun(['rogue', 'ranger', 'frostMage', 'knight'], [[{ unit: 'ghost', traits: [] }]]);
+    fight.fund(4);
+    fight.promotePair(0, 1);
+    fight.fuse('shadowHunter', 0, 1);
+    const result = fight.finish(() => {});
+    expect(result.castleHp).toBe(20);
+    expect(result.killedRaidCost).toBe(3);
+    expect(result.goldRemaining).toBe(531);
+  });
+
+  it('rejects malformed or ineligible pairs without spending gold and refunds both ingredients on sale', () => {
+    const fight = fusionRun(['knight', 'cleric', 'ranger', 'rogue']);
+    const reject = (slot: number, partner: number) => {
+      const { gold, heroes } = fight.sim.snapshot();
+      expect(fight.sim.apply({ type: 'fuse', slot, with: partner }).ok).toBe(false);
+      expect(fight.sim.snapshot()).toMatchObject({ gold, heroes, events: [] });
+    };
+    fight.fund(3);
+    fight.apply({ type: 'build', slot: 0, hero: 'knight' });
+    fight.apply({ type: 'build', slot: 1, hero: 'cleric' });
+    fight.apply({ type: 'promote', slot: 0 });
+    reject(0, 1);
+    fight.apply({ type: 'promote', slot: 1 });
+    expect(fight.sim.snapshot().heroes[0]?.fusablePartners).toEqual([]);
+    reject(0, 1);
+    fight.fund(1);
+    reject(0, 0);
+    reject(0, 0.5);
+    reject(0, SLOT_COUNT);
+    reject(0, 2);
+    fight.fuse('paladin', 0, 1);
+    expect(fight.sim.apply({ type: 'promote', slot: 0 }).ok).toBe(false);
+    const beforeSale = fight.sim.snapshot().gold;
+    fight.apply({ type: 'sell', slot: 0 });
+    expect(fight.sim.snapshot().gold - beforeSale).toBe(273);
+  });
+
+  it('only offers adjacent promoted recipe partners when the fee is affordable and the run is active', () => {
+    const board: Parameters<typeof getFusablePartners>[0] = {
+      heroes: [{ hero: 'knight', promoted: true }, { hero: 'cleric', promoted: true }],
+      gold: 60,
+      phase: 'wave',
+    };
+    const [knight = null, cleric = null] = board.heroes;
+    expect(getFusablePartners(board, 0)).toEqual([1]);
+    expect(getFusablePartners({ ...board, gold: 59 }, 0)).toEqual([]);
+    expect(getFusablePartners({ ...board, phase: 'victory' }, 0)).toEqual([]);
+    expect(getFusablePartners({ ...board, heroes: [knight, null, cleric] }, 0)).toEqual([]);
+    expect(getFusablePartners({ ...board, heroes: [knight, { hero: 'ranger', promoted: true }] }, 0)).toEqual([]);
+  });
+
+  it('replays a full-health wave without consuming a Paladin heal', () => {
+    const ghosts: WaveSpec['units'] = [{ unit: 'ghost', traits: [] }, { unit: 'ghost', traits: [] }];
+    const fight = fusionRun(['knight', 'cleric', 'ranger', 'rogue'], [[], ghosts, ghosts, ghosts]);
+    fight.fund(4);
+    fight.promotePair(0, 1);
+    fight.fuse('paladin', 0, 1);
+    const waveEndHp: number[] = [];
+    const result = fight.finish((snap) => {
+      if (snap.events.some((event) => event.type === 'waveEnd')) waveEndHp.push(snap.castleHp);
+    });
+    expect(waveEndHp).toEqual([20, 19, 18, 17]);
+    expect(result.hpLostWave8).toBe(2);
+  });
 });

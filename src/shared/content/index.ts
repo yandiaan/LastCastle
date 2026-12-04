@@ -81,6 +81,7 @@ export type HeroCombatStats = Readonly<{
   extraGoldPerKill?: number;
   piercesPhysicalImmunity?: boolean;
   chainJumps?: number;
+  chainRange?: number;
   castleHeal?: { hpPerWave: number; maxPerRun: number };
 }>;
 
@@ -157,7 +158,7 @@ export const FUSED_HERO_STATS: Readonly<Record<FusedHeroId, HeroCombatStats & { 
   },
   stormSage: {
     name: 'Storm Sage', damageType: 'magic', damage: 12, attackIntervalTicks: 30, range: 3000,
-    targetsAir: true, chainJumps: 4,
+    targetsAir: true, chainJumps: 4, chainRange: 1500,
   },
   shadowHunter: {
     name: 'Shadow Hunter', damageType: 'physical', damage: 14, attackIntervalTicks: 18,
