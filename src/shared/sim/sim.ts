@@ -118,13 +118,15 @@ const createSimInternal = (
   const spawnVillain = (
     spec: SpawnSpec,
     progress: number,
-    isSummoned: boolean,
-  ): VillainEntity => {
+    summoner?: { id: number; hp?: number },
+  ): void => {
     const id = state.nextEntityId;
     state.nextEntityId += 1;
-    const entity = createVillainEntity(id, spec, progress, isSummoned, state.modifier);
+    const entity = createVillainEntity(id, spec, progress, summoner !== undefined, state.modifier, summoner?.hp);
     state.villains.push(entity);
-    return entity;
+    if (summoner) {
+      emit({ type: 'summon', id, unit: entity.unit, summonerId: summoner.id, x: entity.x, y: entity.y });
+    }
   };
 
   const ctx: SimContext = { state, emit, spawnVillain };
@@ -296,7 +298,7 @@ const createSimInternal = (
       if (state.spawnCooldown <= 0) {
         const nextSpec = state.spawnQueue.shift();
         if (nextSpec) {
-          spawnVillain(nextSpec, 0, false);
+          spawnVillain(nextSpec, 0);
         }
         state.spawnCooldown = SPAWN_INTERVAL_TICKS - 1;
       } else {

@@ -245,11 +245,11 @@ export const resolveProjectileImpact = (ctx: SimContext, proj: ProjectileEntity)
 
   if (proj.aoeRadius > 0) {
     const aoeSq = proj.aoeRadius * proj.aoeRadius;
-    for (const villain of ctx.state.villains) {
-      if (!villain.alive) continue;
-      if (villain.flying && !proj.targetsAir) continue;
-      if (distSq(proj.toX, proj.toY, villain.x, villain.y) > aoeSq) continue;
-
+    const targets = ctx.state.villains.filter((villain) =>
+      villain.alive && (!villain.flying || proj.targetsAir) &&
+      distSq(proj.toX, proj.toY, villain.x, villain.y) <= aoeSq,
+    );
+    for (const villain of targets) {
       applyDamage(
         ctx,
         villain,

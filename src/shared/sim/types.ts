@@ -21,6 +21,7 @@ export type HeroEntity = {
 export type VillainEntity = {
   id: number;
   unit: UnitId;
+  isSummoned: boolean;
   traits: readonly TraitId[];
   hp: number;
   maxHp: number;
@@ -101,5 +102,5 @@ export type SimState = {
 export type SimContext = {
   state: SimState;
   emit: (event: SimEvent) => void;
-  spawnVillain: (spec: SpawnSpec, progress: number, isSummoned: boolean) => VillainEntity;
+  spawnVillain: (spec: SpawnSpec, progress: number, summoner?: { id: number; hp?: number }) => void;
 };
