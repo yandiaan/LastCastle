@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FIXTURE_DAILY_SPEC } from '../../shared/content/fixtures';
+import { createSim } from '../../shared/sim';
 import { createFakeSim } from './dev/fakeSim';
 import { SiegeSession } from './session';
 
@@ -53,5 +54,18 @@ describe('SiegeSession', () => {
     const tick = run.current.tick;
     run.advance(250);
     expect(run.current.tick).toBe(tick);
+  });
+
+  it('buffers sim events across multi-tick frames until consumed', () => {
+    const sim = createSim({ ...FIXTURE_DAILY_SPEC, isTutorial: false });
+    const run = new SiegeSession(sim);
+    expect(run.apply({ type: 'build', slot: 0, hero: 'ranger' }).ok).toBe(true);
+    expect(run.apply({ type: 'startWave' }).ok).toBe(true);
+    run.speed = 2;
+    run.advance(100);
+    const events = run.consumeEvents();
+    expect(events.some((event) => event.type === 'build')).toBe(true);
+    expect(events.some((event) => event.type === 'waveStart')).toBe(true);
+    expect(run.consumeEvents()).toEqual([]);
   });
 });

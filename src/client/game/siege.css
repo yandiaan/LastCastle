@@ -3,6 +3,7 @@
   --siege-panel: var(--lc-night-mid, #1f273d);
   --siege-edge: var(--lc-stone-mid, #54586c);
   --siege-gold: var(--lc-torch-bright, #ffe382);
+  --siege-crimson: var(--lc-blood-red, #b82535);
   box-sizing: border-box;
   display: grid;
   gap: 6px;
@@ -47,7 +48,7 @@
 }
 
 .siege-actions {
-  grid-template-columns: 1fr 48px 94px;
+  grid-template-columns: 1fr 44px 44px 76px;
 }
 
 .siege button {
@@ -59,7 +60,7 @@
   background: var(--siege-panel);
   color: inherit;
   font: inherit;
-  font-size: 12px;
+  font-size: 11px;
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -81,11 +82,24 @@
   font-weight: 700;
 }
 
+.siege button.siege-motion {
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+}
+
+.siege button.siege-motion[aria-pressed='true'] {
+  border-color: var(--siege-gold);
+  color: var(--siege-gold);
+  background: #324163;
+}
+
 .siege-board {
   position: relative;
   width: var(--siege-width);
   height: var(--siege-height);
   background: var(--siege-panel);
+  overflow: hidden;
 }
 
 .siege-canvas,
@@ -112,15 +126,129 @@
   text-shadow: 0 1px 2px #0b0c14, 0 -1px 2px #0b0c14;
 }
 
-.siege-slot[data-occupied='true'],
-.siege-slot:disabled {
+.siege button.siege-slot[data-occupied='true'],
+.siege button.siege-slot:disabled {
   color: transparent;
   text-shadow: none !important;
+}
+
+.siege-slot[data-tutorial-target='true'] {
+  outline: 2px solid var(--siege-gold);
+  outline-offset: -4px;
+  animation: siege-slot-pulse 900ms ease-in-out infinite;
 }
 
 .siege-menu-open .siege-slot[aria-expanded='true'] {
   outline: 1px solid var(--siege-gold);
   outline-offset: -1px;
+}
+
+/* Tutorial pointer & hint (A-08) */
+.siege-tutorial-hand {
+  position: absolute;
+  z-index: 2;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -120%);
+  pointer-events: none;
+  animation: siege-hand-bob 780ms ease-in-out infinite;
+  filter: drop-shadow(0 2px 0 #0b0c14);
+}
+
+.siege-tutorial-hand svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.siege-tutorial-hint {
+  position: absolute;
+  z-index: 5;
+  top: 6px;
+  left: 8px;
+  right: 8px;
+  padding: 4px 8px;
+  border: 2px solid var(--siege-gold);
+  background: #141826eb;
+  color: var(--siege-gold);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 2px 0 #0b0c14;
+}
+
+/* Wave-8 Warlord banner (A-10) */
+.siege-warlord-banner {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  padding: 6px 8px;
+  border: 2px solid var(--siege-gold);
+  background: #6b1622eb;
+  color: var(--siege-ink);
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 3px 0 #0b0c14;
+  animation: siege-banner-in 240ms steps(4, end);
+}
+
+.siege-warlord-banner--offset {
+  top: 40px;
+}
+
+.siege-warlord-banner__title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--siege-gold);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.siege-warlord-banner__icon svg {
+  display: block;
+}
+
+.siege-warlord-banner__sub {
+  margin-top: 2px;
+  font-size: 10px;
+  color: var(--siege-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes siege-hand-bob {
+  0%, 100% {
+    transform: translate(-50%, -120%);
+  }
+  50% {
+    transform: translate(-50%, -148%);
+  }
+}
+
+@keyframes siege-slot-pulse {
+  0%, 100% {
+    outline-color: #ffe382;
+  }
+  50% {
+    outline-color: #d96b1f;
+  }
+}
+
+@keyframes siege-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .siege-radial-backdrop {
@@ -140,6 +268,7 @@
 .siege-radial-backdrop {
   visibility: hidden;
   opacity: 0;
+  pointer-events: none;
   transition: opacity 120ms ease, transform 120ms ease, visibility 120ms;
 }
 
@@ -147,6 +276,7 @@
 .siege-menu-open .siege-radial-backdrop {
   visibility: visible;
   opacity: 1;
+  pointer-events: auto;
 }
 
 .siege-menu-open .siege-radial {
@@ -194,9 +324,13 @@
   display: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .siege-radial,
-  .siege-radial-backdrop {
-    transition: none;
-  }
+.siege[data-reduced-motion='true'] .siege-radial,
+.siege[data-reduced-motion='true'] .siege-radial-backdrop {
+  transition: none;
+}
+
+.siege[data-reduced-motion='true'] .siege-tutorial-hand,
+.siege[data-reduced-motion='true'] .siege-slot[data-tutorial-target='true'],
+.siege[data-reduced-motion='true'] .siege-warlord-banner {
+  animation: none;
 }

@@ -1,4 +1,4 @@
-import type { ApplyResult, Sim, SimSnapshot } from '../../shared/sim';
+import type { ApplyResult, Sim, SimEvent, SimSnapshot } from '../../shared/sim';
 import { TICKS_PER_SECOND } from '../../shared/types';
 import type { Command, InputLog } from '../../shared/types';
 
@@ -8,10 +8,25 @@ export class SiegeSession {
   speed: 1 | 2 = 1;
   paused = false;
   private readonly entries: InputLog = [];
+  private readonly eventQueue: SimEvent[] = [];
   private elapsed = 0;
 
   constructor(private readonly sim: Sim) {
     this.current = this.previous = sim.snapshot();
+    this.enqueueEvents(this.current.events);
+  }
+
+  private enqueueEvents(events: readonly SimEvent[]): void {
+    if (events.length === 0) return;
+    this.eventQueue.push(...events);
+    if (this.eventQueue.length > 512) {
+      this.eventQueue.splice(0, this.eventQueue.length - 512);
+    }
+  }
+
+  consumeEvents(): readonly SimEvent[] {
+    if (this.eventQueue.length === 0) return [];
+    return this.eventQueue.splice(0, this.eventQueue.length);
   }
 
   get log(): InputLog {
@@ -32,6 +47,7 @@ export class SiegeSession {
       this.previous = this.current;
       this.sim.step();
       this.current = this.sim.snapshot();
+      this.enqueueEvents(this.current.events);
     }
   }
 
@@ -43,6 +59,7 @@ export class SiegeSession {
     if (result.ok) {
       this.entries.push({ tick, cmd });
       this.current = this.sim.snapshot();
+      this.enqueueEvents(this.current.events);
     }
     return result;
   }
