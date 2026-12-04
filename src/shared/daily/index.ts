@@ -6,8 +6,6 @@ import {
   MODIFIER_IDS,
   MUST_BOSSES,
   MUST_HEROES,
-  MUST_TRAITS,
-  MUST_VILLAINS,
   TRAIT_IDS,
   TRAIT_RAID_COST,
   UNIT_RAID_COST,
@@ -35,9 +33,9 @@ export const LAUNCH_DAY: DayKey = '2026-12-04';
 
 /** Enabled content pools; widen in one place when higher tiers ship. */
 export const ENABLED_HEROES: readonly HeroId[] = HERO_IDS;
-export const ENABLED_VILLAINS: readonly VillainId[] = MUST_VILLAINS;
+export const ENABLED_VILLAINS: readonly VillainId[] = VILLAIN_IDS;
 export const ENABLED_BOSSES: readonly BossId[] = MUST_BOSSES;
-export const ENABLED_TRAITS: readonly TraitId[] = MUST_TRAITS;
+export const ENABLED_TRAITS: readonly TraitId[] = TRAIT_IDS;
 
 /** Regular-unit raid-cost budgets for waves 1-7 (wave 4 also adds 1 seeded boss). */
 export const WAVE_BUDGETS: readonly number[] = [6, 9, 12, 16, 18, 22, 26];
