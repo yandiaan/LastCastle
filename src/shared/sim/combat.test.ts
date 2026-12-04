@@ -319,35 +319,45 @@ describe('combat rules (A-03 & A-07)', () => {
     expect(bothSlowed).toBe(true);
   });
 
-  it('applies Pyromancer burn and Flamecaller AoE + stronger burn', () => {
-    // Base Pyromancer: 10 magic dmg + 3 dmg/s burn for 90 ticks (9 burn dmg -> total 19 dmg on 1 hit).
+  it('applies base Pyromancer AoE + burn and Flamecaller stronger AoE + burn', () => {
+    // Base Pyromancer: 10 magic dmg AoE (r=1000) + 3 dmg/s burn for 90 ticks (9 burn dmg -> 19 total).
     const bruteConfig = makeConfig(
-      { units: [{ unit: 'skeletonBrute', traits: [] }] },
+      {
+        units: [
+          { unit: 'skeletonBrute', traits: [] },
+          { unit: 'skeletonBrute', traits: [] },
+        ],
+      },
       { modifier: 'blessing' },
     );
     const pyroSim = createSim(bruteConfig);
-    expect(pyroSim.apply({ type: 'build', slot: 0, hero: 'pyromancer' })).toEqual({ ok: true });
+    // Slot 2 is further along the path so both Brutes have spawned (600 milli-tiles apart) before entering range.
+    expect(pyroSim.apply({ type: 'build', slot: 2, hero: 'pyromancer' })).toEqual({ ok: true });
     expect(pyroSim.apply({ type: 'startWave' })).toEqual({ ok: true });
 
-    // Let pyro hit once, then sell pyro immediately so ONLY burn damages the brute!
-    let hitOnce = false;
-    for (let t = 0; t < 200; t += 1) {
+    // Wait until both skeletonBrutes are hit by the first blast, then sell pyro.
+    let bothHit = false;
+    for (let t = 0; t < 400; t += 1) {
       pyroSim.step();
       const snap = pyroSim.snapshot();
-      if (snap.events.some((e) => e.type === 'hit')) {
-        hitOnce = true;
+      const hitsThisTick = snap.events.filter((e) => e.type === 'hit');
+      if (hitsThisTick.length === 2 && snap.villains.length === 2) {
+        bothHit = true;
         break;
       }
     }
-    expect(hitOnce).toBe(true);
-    expect(pyroSim.snapshot().villains[0]?.burning).toBe(true);
-    expect(pyroSim.snapshot().villains[0]?.hp).toBe(150); // 160 - 10
+    expect(bothHit).toBe(true);
+    for (const v of pyroSim.snapshot().villains) {
+      expect(v.burning).toBe(true);
+      expect(v.hp).toBe(150); // 160 - 10 AoE magic dmg
+    }
 
-    expect(pyroSim.apply({ type: 'sell', slot: 0 })).toEqual({ ok: true });
+    expect(pyroSim.apply({ type: 'sell', slot: 2 })).toEqual({ ok: true });
     stepTicks(pyroSim, 95); // Let full 3s burn finish
-    const afterBurn = pyroSim.snapshot().villains[0];
-    expect(afterBurn?.burning).toBe(false);
-    expect(afterBurn?.hp).toBe(141); // 150 - 9 burn damage
+    for (const v of pyroSim.snapshot().villains) {
+      expect(v.burning).toBe(false);
+      expect(v.hp).toBe(141); // 150 - 9 burn damage
+    }
 
     // Promoted Flamecaller: AoE r=1000 hitting 2 clustered Skeleton Brutes + 5 dmg/s burn on both.
     const flameConfig: SimConfig = {

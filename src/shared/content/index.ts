@@ -131,8 +131,8 @@ export const HERO_STATS: Readonly<Record<HeroId, HeroStats>> = {
   }, { auraAttackSpeedBp: 4000 }),
   pyromancer: heroStats('pyromancer', 'Pyromancer', 'Flamecaller', {
     damageType: 'magic', damage: 10, attackIntervalTicks: 42, range: 3000, targetsAir: true,
-    burn: { damagePerSecond: 3, durationTicks: 90 },
-  }, { damage: 14, aoeRadius: 1000, burn: { damagePerSecond: 5, durationTicks: 90 } }),
+    aoeRadius: 1000, burn: { damagePerSecond: 3, durationTicks: 90 },
+  }, { damage: 14, burn: { damagePerSecond: 5, durationTicks: 90 } }),
 };
 
 export const FUSION_FEE = 60;
