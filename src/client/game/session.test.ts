@@ -33,6 +33,28 @@ describe('SiegeSession', () => {
     expect(run.current.gold).toBe(28);
   });
 
+  it('logs a fusion command with the selected partner', () => {
+    const waves = [...config.waves.slice(0, 4).map(() => ({ units: [] })), ...config.waves.slice(4)];
+    const run = new SiegeSession(createSim({ ...config, waves }));
+    for (let wave = 0; wave < 4; wave += 1) {
+      expect(run.apply({ type: 'startWave' }).ok).toBe(true);
+      run.advance(34);
+    }
+    const first = { type: 'build', slot: 0, hero: 'ranger' } as const;
+    const second = { type: 'build', slot: 1, hero: 'pyromancer' } as const;
+    expect(run.apply(first).ok).toBe(true);
+    expect(run.apply({ type: 'promote', slot: 0 }).ok).toBe(true);
+    expect(run.apply(second).ok).toBe(true);
+    expect(run.apply({ type: 'promote', slot: 1 }).ok).toBe(true);
+    const gold = run.current.gold;
+    const fuse = { type: 'fuse', slot: 0, with: 1 } as const;
+    expect(run.apply(fuse).ok).toBe(true);
+    expect(run.log.at(-1)).toEqual({ tick: run.current.tick, cmd: fuse });
+    expect(run.current.gold).toBe(gold - 60);
+    expect(run.current.heroes[0]?.hero).toBe('flameArcher');
+    expect(run.current.heroes[1]).toBeNull();
+  });
+
   it('waits for the first tutorial placement without aging the input log', () => {
     const run = new SiegeSession(createFakeSim({ ...config, isTutorial: true }));
     run.advance(100);

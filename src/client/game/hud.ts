@@ -1,6 +1,7 @@
-import { HERO_STATS } from '../../shared/content';
-import { BUILD_SLOTS, MAP_HEIGHT, MAP_WIDTH, TILE_SIZE_PX } from '../../shared/content/map';
+import { FUSION_FEE, HERO_STATS } from '../../shared/content';
+import { BUILD_SLOTS, MAP_HEIGHT, MAP_WIDTH, SLOT_ADJACENCY, TILE_SIZE_PX } from '../../shared/content/map';
 import type { SimConfig } from '../../shared/sim';
+import { getFusablePartners, getFusionResult } from '../../shared/sim/fusion';
 import { CASTLE_MAX_HP, TICKS_PER_SECOND, WAVE_COUNT } from '../../shared/types';
 import type { Command, SlotIndex } from '../../shared/types';
 import { playSfx } from '../audio/sfx';
@@ -116,7 +117,12 @@ export function mountHud(
   speed.setAttribute('aria-pressed', 'false');
 
   const slots = BUILD_SLOTS.map((tile, slot) => {
-    const control = button(String(slot + 1), () => openMenu(slot), 'siege-slot');
+    const control = button(String(slot + 1), () => {
+      if (fusionSlot === undefined) openMenu(slot);
+      else if (!run.paused && getFusablePartners(run.current, fusionSlot).includes(slot)) {
+        dispatch({ type: 'fuse', slot: fusionSlot, with: slot });
+      }
+    }, 'siege-slot');
     const offset = slot % 2 === 0 ? -6 : 6;
     control.style.left = `calc(${((tile.x + 0.5) / MAP_WIDTH) * 100}% + ${offset}px)`;
     control.style.top = `${((tile.y + 0.5) / MAP_HEIGHT) * 100}%`;
@@ -126,6 +132,12 @@ export function mountHud(
   });
 
   let selected: SlotIndex | undefined;
+  let fusionSlot: SlotIndex | undefined;
+  let fusionTimer: number | undefined;
+  const fusionHint = element('output', 'siege-tutorial-hint');
+  fusionHint.hidden = true;
+  const cancelFuse = button('Cancel', () => endFusion(true));
+  cancelFuse.hidden = true;
   let tutorialTarget: HTMLButtonElement | undefined;
   let promoteTipDone = false;
   let viewedPromoteMenu = false;
@@ -136,6 +148,7 @@ export function mountHud(
   close.setAttribute('aria-label', 'Close slot actions');
   let options: { control: HTMLButtonElement; cost: number }[] = [];
   let promoteControl: HTMLButtonElement | undefined;
+  let fuseControl: HTMLButtonElement | undefined;
 
   function addOption(position: string, label: string, cmd: Command, cost: number, detail: string, ariaLabel = `${label}, ${detail}`) {
     const control = button(label, () => dispatch(cmd), `siege-radial-option siege-radial-${position}`);
@@ -155,6 +168,7 @@ export function mountHud(
     const hero = run.current.heroes[slot];
     options = [];
     promoteControl = undefined;
+    fuseControl = undefined;
     radial.replaceChildren(close);
     radial.style.left = `clamp(131px, ${((tile.x + 0.5) / MAP_WIDTH) * 100}%, calc(100% - 131px))`;
     radial.style.top = `clamp(86px, ${((tile.y + 0.5) / MAP_HEIGHT) * 100}%, calc(100% - 86px))`;
@@ -165,6 +179,16 @@ export function mountHud(
         promoteControl = addOption('west', '↑ Promote', { type: 'promote', slot }, cost, `−${cost} gold`);
       }
       addOption('east', '− Sell', { type: 'sell', slot }, 0, `+${sellRefund(hero)} gold`);
+      if (SLOT_ADJACENCY[slot]?.some((partner) => getFusionResult(run.current.heroes, slot, partner))) {
+        fuseControl = button('Fuse', () => {
+          closeMenu();
+          fusionSlot = slot;
+          render();
+          slots[getFusablePartners(run.current, slot)[0] ?? slot]?.focus({ preventScroll: true });
+        }, 'siege-radial-option siege-radial-south');
+        fuseControl.append(element('span', '', `${FUSION_FEE} gold`));
+        radial.append(fuseControl);
+      }
     } else {
       const positions = ['north', 'east', 'south', 'west'];
       config.heroes.forEach((id, index) => {
@@ -205,9 +229,26 @@ export function mountHud(
       playSfx('error');
     } else if (cmd.type === 'promote') {
       promoteTipDone = true;
+    } else if (cmd.type === 'fuse') {
+      endFusion(true);
+      const fused = run.current.heroes[cmd.slot];
+      if (fused) {
+        error.textContent = `${heroName(fused)} fused`;
+        window.clearTimeout(fusionTimer);
+        fusionTimer = window.setTimeout(() => {
+          if (error.textContent === `${heroName(fused)} fused`) error.textContent = '';
+        }, 1600);
+      }
     }
     if (result.ok && cmd.type !== 'startWave' && selected !== undefined) closeMenu(true);
     else render();
+  }
+
+  function endFusion(returnFocus = false): void {
+    const prior = fusionSlot;
+    fusionSlot = undefined;
+    render();
+    if (returnFocus && prior !== undefined) slots[prior]?.focus({ preventScroll: true });
   }
 
   function updateTutorialUi(): void {
@@ -289,14 +330,34 @@ export function mountHud(
     motionToggle.setAttribute('aria-pressed', String(motion.reducedMotion));
 
     start.disabled = !building || run.paused || state.waitingForFirstBuild;
+    const targets = fusionSlot === undefined ? [] : getFusablePartners(state, fusionSlot);
+    fusionHint.hidden = fusionSlot === undefined;
+    const instruction = run.paused ? 'Resume to fuse' : 'Tap a glowing partner to fuse';
+    if (fusionHint.textContent !== instruction) fusionHint.textContent = instruction;
+    cancelFuse.hidden = fusionSlot === undefined;
+    start.hidden = fusionSlot !== undefined;
     slots.forEach((control, slot) => {
       const hero = state.heroes[slot];
       control.dataset.occupied = String(Boolean(hero));
-      control.setAttribute('aria-label', `Slot ${slot + 1}, ${hero ? heroName(hero) : 'empty'}`);
+      const target = targets.includes(slot);
+      const fusable = !run.paused && (fusionSlot === undefined
+        ? getFusablePartners(state, slot).length > 0
+        : target);
+      control.classList.toggle('siege-slot-fusable', fusable);
+      control.disabled = fusionSlot !== undefined && (!target || run.paused);
+      const name = hero ? heroName(hero) : 'empty';
+      control.setAttribute('aria-label', target
+        ? `Fuse with ${name}, slot ${slot + 1}, ${FUSION_FEE} gold`
+        : `Slot ${slot + 1}, ${name}${fusable ? ', fusion available' : ''}`);
       control.setAttribute('aria-expanded', String(selected === slot));
     });
     for (const { control, cost } of options) {
       control.disabled = run.paused || state.gold < cost;
+    }
+    if (fuseControl && selected !== undefined) {
+      fuseControl.disabled = run.paused || getFusablePartners(state, selected).length === 0;
+      const detail = fuseControl.lastElementChild;
+      if (detail) detail.textContent = state.gold < FUSION_FEE ? `Needs ${FUSION_FEE} gold` : `${FUSION_FEE} gold`;
     }
 
     updateTutorialUi();
@@ -305,15 +366,17 @@ export function mountHud(
 
   backdrop.addEventListener('click', () => closeMenu(true));
   shell.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && selected !== undefined) closeMenu(true);
+    if (event.key !== 'Escape') return;
+    if (fusionSlot !== undefined) endFusion(true);
+    else if (selected !== undefined) closeMenu(true);
   });
   closeMenu();
-  actions.append(start, speed, motionToggle, pause);
+  actions.append(start, cancelFuse, speed, motionToggle, pause);
   board.append(canvas, slotLayer);
   if (tutorialHand) board.append(tutorialHand);
   if (tutorialHint) board.append(tutorialHint);
   if (warlordBanner) board.append(warlordBanner);
-  board.append(backdrop, radial, error);
+  board.append(backdrop, radial, error, fusionHint);
   shell.append(stats, board, actions);
   root.append(shell);
 
@@ -334,6 +397,7 @@ export function mountHud(
     canvas,
     render,
     destroy() {
+      window.clearTimeout(fusionTimer);
       if (warlordBannerTimer !== undefined) {
         window.clearTimeout(warlordBannerTimer);
       }

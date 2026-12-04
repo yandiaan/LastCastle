@@ -138,6 +138,17 @@
   animation: siege-slot-pulse 900ms ease-in-out infinite;
 }
 
+.siege button.siege-slot-fusable {
+  outline: 2px solid var(--siege-gold);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 2px #0b0c14;
+  animation: siege-slot-pulse 900ms ease-in-out infinite;
+}
+
+.siege[data-reduced-motion='true'] button.siege-slot-fusable {
+  animation: none;
+}
+
 .siege-menu-open .siege-slot[aria-expanded='true'] {
   outline: 1px solid var(--siege-gold);
   outline-offset: -1px;
