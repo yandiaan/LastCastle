@@ -1,0 +1,378 @@
+/* LAST CASTLE — Forge Your Raid screen styles (B-10) */
+
+.lc-raid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-3);
+  width: 100%;
+  min-width: 0;
+}
+
+/* Top header bar: Back button left, title + status right */
+.lc-raid__topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--lc-space-2);
+  min-width: 0;
+}
+
+.lc-raid__title-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.lc-raid__title {
+  font-size: var(--lc-text-lg);
+  margin: 0;
+}
+
+.lc-raid__subtitle {
+  margin: 2px 0 0;
+  font-size: var(--lc-text-xs);
+  color: var(--lc-text-muted);
+}
+
+/* Budget & counters strip */
+.lc-raid__meters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-2);
+}
+
+.lc-raid__counts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lc-space-2);
+  flex-wrap: wrap;
+}
+
+/* Unit placeholder portrait */
+.lc-raid-portrait {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: var(--lc-font-pixel);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+  border: 2px solid var(--lc-void);
+  box-shadow:
+    inset 0 2px 0 0 rgba(255, 255, 255, 0.22),
+    inset 0 -2px 0 0 rgba(0, 0, 0, 0.35);
+  user-select: none;
+}
+
+.lc-raid-portrait--md {
+  width: 30px;
+  height: 30px;
+  font-size: var(--lc-text-xs);
+}
+
+.lc-raid-portrait--sm {
+  width: 24px;
+  height: 24px;
+  font-size: 10px;
+}
+
+.lc-raid-portrait--boss {
+  border-color: var(--lc-torch-gold);
+}
+
+/* Villain palette grid */
+.lc-raid__palette {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--lc-space-2);
+}
+
+.lc-raid__tile {
+  appearance: none;
+  border: 0;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--lc-space-2);
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: 6px 8px;
+  background: var(--lc-stone-shadow);
+  color: var(--lc-parchment-light);
+  font-family: var(--lc-font-pixel);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  box-shadow:
+    inset 0 2px 0 0 var(--lc-stone-dark),
+    inset 0 -2px 0 0 var(--lc-void),
+    0 -2px 0 0 var(--lc-void),
+    0 2px 0 0 var(--lc-void),
+    -2px 0 0 0 var(--lc-void),
+    2px 0 0 0 var(--lc-void);
+}
+
+.lc-raid__tile--boss {
+  background: var(--lc-night-mid);
+  box-shadow:
+    inset 0 2px 0 0 var(--lc-torch-dark),
+    inset 0 -2px 0 0 var(--lc-void),
+    0 -2px 0 0 var(--lc-torch-gold),
+    0 2px 0 0 var(--lc-torch-gold),
+    -2px 0 0 0 var(--lc-torch-gold),
+    2px 0 0 0 var(--lc-torch-gold);
+}
+
+.lc-raid__tile:hover:not(:disabled) {
+  background: var(--lc-night-light);
+}
+
+.lc-raid__tile:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.lc-raid__tile:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  background: var(--lc-stone-shadow);
+  color: var(--lc-stone-light);
+  transform: none;
+}
+
+.lc-raid__tile:focus-visible {
+  outline: 3px solid var(--lc-focus);
+  outline-offset: 2px;
+  z-index: 2;
+}
+
+.lc-raid__tile-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.lc-raid__tile-name {
+  font-size: var(--lc-text-xs);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--lc-parchment-light);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lc-raid__tile-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--lc-torch-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.lc-raid__tile-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* 12-slot order strip: 6x2 grid, every slot >= 44x44px at 360px width */
+.lc-raid__strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.lc-raid__slot {
+  appearance: none;
+  border: 2px solid var(--lc-void);
+  border-radius: 0;
+  min-width: 44px;
+  min-height: 52px;
+  padding: 3px 2px;
+  background: var(--lc-stone-shadow);
+  color: var(--lc-parchment);
+  font-family: var(--lc-font-pixel);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  position: relative;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.lc-raid__slot--filled {
+  cursor: pointer;
+  background: var(--lc-night-mid);
+  border-color: var(--lc-stone-mid);
+}
+
+.lc-raid__slot--filled:hover {
+  background: var(--lc-night-light);
+  border-color: var(--lc-parchment);
+}
+
+.lc-raid__slot--selected {
+  background: var(--lc-night-light);
+  border-color: var(--lc-torch-gold);
+  box-shadow: inset 0 0 0 2px var(--lc-torch-gold);
+}
+
+.lc-raid__slot--empty {
+  background: var(--lc-void);
+  border-color: var(--lc-stone-dark);
+  color: var(--lc-stone-mid);
+  cursor: default;
+  justify-content: center;
+}
+
+.lc-raid__slot:focus-visible {
+  outline: 3px solid var(--lc-focus);
+  outline-offset: 2px;
+  z-index: 2;
+}
+
+.lc-raid__slot-num {
+  font-size: 9px;
+  line-height: 1;
+  color: var(--lc-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.lc-raid__slot-traits {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 12px;
+}
+
+/* Selected unit inspector */
+.lc-raid__inspector {
+  margin-top: var(--lc-space-2);
+  padding: var(--lc-space-2);
+  background: var(--lc-stone-shadow);
+  border: 2px solid var(--lc-void);
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-2);
+}
+
+.lc-raid__inspector-head {
+  display: flex;
+  align-items: center;
+  gap: var(--lc-space-2);
+  min-width: 0;
+}
+
+.lc-raid__inspector-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--lc-text-sm);
+  font-weight: 700;
+  color: var(--lc-parchment-light);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lc-raid__inspector-cost {
+  font-size: var(--lc-text-xs);
+  color: var(--lc-torch-gold);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.lc-raid__traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-space-2);
+}
+
+.lc-raid__trait-btn {
+  flex: 1 1 auto;
+}
+
+.lc-raid__trait-btn[aria-pressed='true'] {
+  background: var(--lc-frost-dark);
+  color: var(--lc-frost-bright);
+  box-shadow:
+    inset 0 2px 0 0 var(--lc-frost-cyan),
+    inset 0 -3px 0 0 var(--lc-void),
+    0 -2px 0 0 var(--lc-frost-cyan),
+    0 2px 0 0 var(--lc-frost-cyan),
+    -2px 0 0 0 var(--lc-frost-cyan),
+    2px 0 0 0 var(--lc-frost-cyan);
+}
+
+.lc-raid__controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--lc-space-1);
+}
+
+.lc-raid__controls .lc-btn {
+  margin: 0;
+  padding: var(--lc-space-2) var(--lc-space-1);
+  font-size: var(--lc-text-xs);
+}
+
+.lc-raid__boss-note {
+  margin: 0;
+  font-size: var(--lc-text-xs);
+  color: var(--lc-text-muted);
+}
+
+/* Preview & Save panel */
+.lc-raid__summary {
+  margin: 0;
+  font-size: var(--lc-text-xs);
+  line-height: 1.5;
+  color: var(--lc-parchment-light);
+  word-break: break-word;
+}
+
+.lc-raid__errors {
+  list-style: none;
+  margin: 0;
+  padding: var(--lc-space-2);
+  background: var(--lc-blood-dark);
+  border: 2px solid var(--lc-blood-red);
+  color: var(--lc-parchment-light);
+  font-size: var(--lc-text-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lc-raid__save-row {
+  display: flex;
+  gap: var(--lc-space-2);
+  align-items: stretch;
+}
+
+.lc-raid__save-row > :first-child {
+  flex: 1 1 auto;
+}
+
+.lc-raid__note {
+  margin: 0;
+  font-size: var(--lc-text-xs);
+  color: var(--lc-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-raid__tile:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+html.reduced-motion .lc-raid__tile:active:not(:disabled) {
+  transform: none;
+}

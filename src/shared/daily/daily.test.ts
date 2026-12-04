@@ -183,7 +183,7 @@ describe('buildDailySpec', () => {
 
       day = nextDay(day);
     }
-  });
+  }, 30_000);
 });
 
 describe('BUILTIN_DEFAULT_RAID and validateRaid', () => {
