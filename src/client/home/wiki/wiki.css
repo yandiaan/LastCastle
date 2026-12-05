@@ -1,0 +1,227 @@
+.lc-wiki {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: var(--lc-col-max);
+  min-inline-size: 0;
+  margin-inline: auto;
+  padding: 12px 12px 16px;
+  background: var(--lc-night-deep);
+  color: var(--lc-parchment-light);
+  font: 14px/1.35 var(--lc-font-pixel);
+}
+
+.lc-shell > .lc-wiki {
+  padding: 0;
+}
+
+.lc-wiki *,
+.lc-wiki *::before,
+.lc-wiki *::after {
+  box-sizing: border-box;
+}
+
+.lc-wiki [hidden] {
+  display: none;
+}
+
+.lc-wiki__header {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: 8px;
+  margin-block-end: 10px;
+  text-align: center;
+}
+
+.lc-wiki h1,
+.lc-wiki h2,
+.lc-wiki h3 {
+  margin: 0;
+}
+
+.lc-wiki h1 {
+  color: var(--lc-torch-bright);
+  font-size: 24px;
+  text-shadow: 0 2px var(--lc-void);
+}
+
+.lc-wiki button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: 0;
+  border: 2px solid var(--lc-void);
+  border-radius: 0;
+  background: var(--lc-night-mid);
+  color: var(--lc-parchment-light);
+  box-shadow: inset 0 2px var(--lc-night-light), 0 2px var(--lc-void);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.lc-wiki button:active {
+  transform: translateY(2px);
+}
+
+.lc-wiki :focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--lc-torch-bright);
+  outline-offset: 2px;
+}
+
+.lc-wiki__back span {
+  inline-size: 18px;
+  block-size: 14px;
+  background: var(--lc-torch-bright);
+  clip-path: polygon(0 42%, 11% 42%, 11% 28%, 22% 28%, 22% 14%, 33% 14%, 33% 0, 45% 0, 45% 28%, 100% 28%, 100% 71%, 45% 71%, 45% 100%, 33% 100%, 33% 86%, 22% 86%, 22% 71%, 11% 71%, 11% 57%, 0 57%);
+}
+
+.lc-wiki__tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin-block-end: 10px;
+}
+
+.lc-wiki__tabs button {
+  font-size: 12px;
+}
+
+.lc-wiki__tabs [aria-selected='true'] {
+  background: var(--lc-torch-gold);
+  color: var(--lc-void);
+  box-shadow: inset 0 3px var(--lc-torch-bright), inset 0 -3px var(--lc-torch-dark), 0 2px var(--lc-void);
+  font-weight: 700;
+}
+
+.lc-wiki__detail {
+  margin: 0 2px 14px;
+  padding: 8px 10px 10px;
+  border: 2px solid var(--lc-void);
+  background: var(--lc-parchment);
+  color: var(--lc-void);
+  box-shadow: inset 0 2px var(--lc-parchment-light), -2px 0 var(--lc-torch-dark), 2px 0 var(--lc-torch-dark), 0 4px var(--lc-torch-dark);
+}
+
+.lc-wiki__stage {
+  display: grid;
+  place-items: center;
+  min-block-size: 104px;
+  margin-block-end: 7px;
+  border: 2px solid var(--lc-void);
+  background: var(--lc-night-deep);
+  box-shadow: inset 0 0 0 2px var(--lc-night-light);
+}
+
+.lc-wiki__stage canvas,
+.lc-wiki__stage svg,
+.lc-wiki__tile canvas,
+.lc-wiki__tile svg {
+  display: block;
+  max-inline-size: none;
+  image-rendering: pixelated;
+}
+
+.lc-wiki h2 {
+  font-size: 18px;
+}
+
+.lc-wiki__role {
+  display: inline-block;
+  margin-block-start: 2px;
+  padding: 1px 5px;
+  background: var(--lc-torch-dark);
+  color: var(--lc-parchment-light);
+  font-size: 11px;
+}
+
+.lc-wiki__description {
+  margin: 5px 0 7px;
+  font: 14px/1.35 system-ui, sans-serif;
+}
+
+.lc-wiki__stats {
+  --lc-wiki-stat-gutter: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px var(--lc-wiki-stat-gutter);
+  margin: 0;
+}
+
+.lc-wiki__stats > div {
+  position: relative;
+  padding-block: 4px 3px;
+}
+
+.lc-wiki__stats > :nth-child(odd of :not(.lc-wiki__stat--wide))::before,
+.lc-wiki__stat--wide::before {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 100%;
+  border-block-start: 1px solid var(--lc-parchment-dark);
+  content: '';
+}
+
+.lc-wiki__stats > :nth-child(odd of :not(.lc-wiki__stat--wide))::before {
+  inline-size: calc(200% + var(--lc-wiki-stat-gutter));
+}
+
+.lc-wiki__stat--wide {
+  grid-column: 1 / -1;
+}
+
+.lc-wiki__stats dt {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-block-size: 16px;
+  color: var(--lc-torch-dark);
+  font-size: 11px;
+}
+
+.lc-wiki__stats dt svg {
+  flex: none;
+}
+
+.lc-wiki__stats dd {
+  margin: 0;
+  font: 13px/1.25 system-ui, sans-serif;
+}
+
+.lc-wiki__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+  gap: 6px;
+}
+
+.lc-wiki h3 {
+  margin-block: 10px 5px;
+  color: var(--lc-torch-bright);
+  font-size: 12px;
+}
+
+.lc-wiki .lc-wiki__tile {
+  border: 3px solid var(--lc-torch-gold);
+  background: var(--lc-night-deep);
+  box-shadow: 0 2px var(--lc-void), inset 0 -2px var(--lc-void);
+}
+
+.lc-wiki .lc-wiki__tile[aria-pressed='true'] {
+  border-color: var(--lc-torch-bright);
+  background: var(--lc-night-light);
+  box-shadow: 0 2px var(--lc-void), inset 0 0 0 2px var(--lc-void);
+}
+
+.lc-wiki__tile[aria-pressed='true']::after {
+  position: absolute;
+  inset: 0 0 auto auto;
+  inline-size: 8px;
+  block-size: 8px;
+  background: var(--lc-torch-bright);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 75% 100%, 75% 75%, 50% 75%, 50% 50%, 25% 50%, 25% 25%, 0 25%);
+  content: '';
+}

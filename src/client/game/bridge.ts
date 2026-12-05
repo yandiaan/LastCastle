@@ -9,6 +9,7 @@ import { getTodayState, updateSettings } from '../screens/state';
 import { toast } from '../ui/dom';
 import { PALETTE } from '../ui/palette';
 import { applyReducedMotion, isReducedMotion } from '../ui/preferences';
+import { createFeedbackTracker } from './feedback';
 import { mountHud } from './hud';
 import { SiegeSession } from './session';
 import './siege.css';
@@ -18,6 +19,7 @@ export type SiegeOutcome = { log: InputLog; clientScore: number };
 export type SiegeOptions = {
   root: HTMLElement;
   config: SimConfig;
+  streak?: number;
   signal?: AbortSignal;
   reducedMotion?: boolean;
   onReducedMotionChange?: (reducedMotion: boolean) => void;
@@ -30,7 +32,7 @@ function prefersSystemReducedMotion(): boolean {
 }
 
 export async function playSiege(
-  { root, config, signal, reducedMotion, onReducedMotionChange }: SiegeOptions,
+  { root, config, streak, signal, reducedMotion, onReducedMotionChange }: SiegeOptions,
   createRun: (config: SimConfig) => RunSource = (daily) => ({
     sim: createSim(daily),
     result: (log) => replay(daily, log),
@@ -39,6 +41,7 @@ export async function playSiege(
   signal?.throwIfAborted();
   const source = createRun(config);
   const run = new SiegeSession(source.sim);
+  const feedback = createFeedbackTracker();
   let reducedMotionState = reducedMotion ?? (isReducedMotion() || prefersSystemReducedMotion());
   const motion = {
     get reducedMotion() {
@@ -50,33 +53,51 @@ export async function playSiege(
       onReducedMotionChange?.(next);
     },
   };
-  const hud = mountHud(root, run, config, motion);
+  const hud = mountHud(root, run, config, motion, streak);
 
   return new Promise((resolve, reject) => {
     let game: Game | undefined;
-    let settled = false;
+    let disposed = false;
+    let finishing = false;
 
     function dispose(): void {
-      settled = true;
+      if (disposed) return;
+      disposed = true;
       signal?.removeEventListener('abort', abort);
       game?.destroy(true);
       hud.destroy();
     }
 
     function abort(): void {
+      if (disposed) return;
       dispose();
       reject(signal?.reason);
     }
 
     function finish(): void {
-      if (settled) return;
-      dispose();
+      if (finishing || disposed) return;
+      finishing = true;
+      let outcome: { log: InputLog; result: RunResult };
       try {
         const log = run.log;
-        resolve({ log, result: source.result(log) });
+        outcome = { log, result: source.result(log) };
       } catch (error) {
+        dispose();
         reject(error);
+        return;
       }
+      hud.showSummary(
+        {
+          outcome: outcome.result.outcome,
+          score: outcome.result.score,
+          stats: feedback.stats(),
+        },
+        () => {
+          if (disposed) return;
+          dispose();
+          resolve(outcome);
+        },
+      );
     }
 
     signal?.addEventListener('abort', abort, { once: true });
@@ -89,7 +110,18 @@ export async function playSiege(
         backgroundColor: PALETTE.nightDeep,
         scale: { mode: Scale.NONE },
         pixelArt: true,
-        scene: [new Siege(run, hud.render, finish, () => motion.reducedMotion)],
+        scene: [
+          new Siege(
+            run,
+            hud.render,
+            finish,
+            () => motion.reducedMotion,
+            (snapshot, events) => {
+              const signals = feedback.update(snapshot, events);
+              if (signals.length > 0) hud.applyFeedback(signals);
+            },
+          ),
+        ],
       });
     } catch (error) {
       dispose();
