@@ -8,6 +8,9 @@ import { playSfx } from '../audio/sfx';
 import { crown, motionOff } from '../ui/icons';
 import { PALETTE } from '../ui/palette';
 import { heroName, promoteCost, sellRefund } from './heroOptions';
+import type { FeedbackSignal } from './feedback';
+import { createFlameIconSvg, createSiegeJuice, normalizeStreak } from './juice';
+import type { SiegeSummary } from './juice';
 import type { SiegeSession } from './session';
 
 const boardWidth = MAP_WIDTH * TILE_SIZE_PX;
@@ -47,6 +50,7 @@ export function mountHud(
   run: SiegeSession,
   config: SimConfig,
   motion: MotionControl,
+  streak?: number,
 ) {
   const shell = element('section', 'siege');
   shell.setAttribute('aria-label', 'Siege');
@@ -55,10 +59,27 @@ export function mountHud(
   const hp = element('strong', '');
   const wave = element('strong', '');
   const clock = element('strong', '');
-  for (const [label, value] of [['Gold', gold], ['Castle HP', hp], ['Wave', wave], ['Phase', clock]] as const) {
-    const cell = element('div', 'siege-stat', label);
-    cell.append(value);
-    stats.append(cell);
+  const goldCell = element('div', 'siege-stat', 'Gold');
+  goldCell.append(gold);
+  const hpCell = element('div', 'siege-stat', 'Castle HP');
+  hpCell.append(hp);
+  const waveCell = element('div', 'siege-stat', 'Wave');
+  waveCell.append(wave);
+  const clockCell = element('div', 'siege-stat', 'Phase');
+  clockCell.append(clock);
+  stats.append(goldCell, hpCell, waveCell, clockCell);
+
+  const activeStreak = normalizeStreak(streak);
+  if (activeStreak !== undefined) {
+    stats.classList.add('siege-stats--with-streak');
+    const streakCell = element('div', 'siege-stat siege-stat--streak', 'Streak');
+    streakCell.setAttribute('aria-label', `Streak ${activeStreak}`);
+    const streakValue = element('strong', 'siege-streak-value');
+    const flame = element('span', 'siege-streak-flame');
+    flame.innerHTML = createFlameIconSvg(12);
+    streakValue.append(flame, element('span', '', String(activeStreak)));
+    streakCell.append(streakValue);
+    stats.append(streakCell);
   }
 
   const board = element('div', 'siege-board');
@@ -303,10 +324,17 @@ export function mountHud(
       warlordBannerTimer = window.setTimeout(() => {
         warlordBanner.hidden = true;
         warlordBannerTimer = undefined;
+        syncJuiceLayout();
       }, WARLORD_BANNER_MS);
     }
     const offsetBelowTutorial = Boolean(tutorialHint && !tutorialHint.hidden);
     warlordBanner.classList.toggle('siege-warlord-banner--offset', offsetBelowTutorial);
+  }
+
+  function syncJuiceLayout(): void {
+    const offsetBelowTutorial = Boolean(tutorialHint && !tutorialHint.hidden);
+    const offsetBelowWarlord = Boolean(warlordBanner && !warlordBanner.hidden);
+    juice.syncLayout(offsetBelowTutorial, offsetBelowWarlord);
   }
 
   function render(): void {
@@ -362,6 +390,7 @@ export function mountHud(
 
     updateTutorialUi();
     updateWarlordBanner();
+    syncJuiceLayout();
   }
 
   backdrop.addEventListener('click', () => closeMenu(true));
@@ -378,6 +407,12 @@ export function mountHud(
   if (warlordBanner) board.append(warlordBanner);
   board.append(backdrop, radial, error, fusionHint);
   shell.append(stats, board, actions);
+  const juice = createSiegeJuice({
+    shell,
+    board,
+    hpStatCell: hpCell,
+    isReducedMotion: () => motion.reducedMotion,
+  });
   root.append(shell);
 
   function resize(): void {
@@ -396,11 +431,24 @@ export function mountHud(
   return {
     canvas,
     render,
+    applyFeedback(signals: readonly FeedbackSignal[]) {
+      juice.applySignals(signals);
+      syncJuiceLayout();
+    },
+    showSummary(summary: SiegeSummary, onDone: () => void) {
+      closeMenu(false);
+      endFusion(false);
+      stats.inert = true;
+      board.inert = true;
+      actions.inert = true;
+      juice.showSummary(summary, onDone);
+    },
     destroy() {
       window.clearTimeout(fusionTimer);
       if (warlordBannerTimer !== undefined) {
         window.clearTimeout(warlordBannerTimer);
       }
+      juice.destroy();
       observer.disconnect();
       window.removeEventListener('resize', resize);
       shell.remove();

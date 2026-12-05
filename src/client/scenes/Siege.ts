@@ -2,7 +2,7 @@ import { Scene, TintModes } from 'phaser';
 import type { GameObjects } from 'phaser';
 import { isBoss } from '../../shared/content';
 import { BUILD_SLOTS, MILLI_TILES_PER_TILE, PATH_WAYPOINTS, TILE_SIZE_PX } from '../../shared/content/map';
-import type { ProjectileSnapshot, SimSnapshot, VillainSnapshot } from '../../shared/sim';
+import type { ProjectileSnapshot, SimEvent, SimSnapshot, VillainSnapshot } from '../../shared/sim';
 import { SLOT_COUNT } from '../../shared/types';
 import { playSfx } from '../audio/sfx';
 import {
@@ -40,6 +40,7 @@ export class Siege extends Scene {
     private readonly refreshHud: () => void,
     private readonly finish: () => void,
     private readonly isReducedMotion: () => boolean = () => false,
+    private readonly onTickEvents: (snapshot: SimSnapshot, events: readonly SimEvent[]) => void = () => undefined,
   ) {
     super('Siege');
   }
@@ -66,6 +67,7 @@ export class Siege extends Scene {
   }
 
   override update(): void {
+    if (this.finished) return;
     const before = this.run.current;
     this.run.advance(this.game.loop.rawDelta);
     const state = this.run.current;
@@ -73,13 +75,14 @@ export class Siege extends Scene {
     const reducedMotion = this.isReducedMotion();
 
     this.vfx.update(this.game.loop.rawDelta, events, state, reducedMotion);
+    this.onTickEvents(state, events);
     const shake = this.vfx.getShakeOffset();
     this.cameras.main.setScroll(shake.x, shake.y);
 
     this.drawActors(state, reducedMotion);
     if (state !== before) this.refreshHud();
 
-    if (!this.finished && (state.phase === 'defeat' || state.phase === 'victory')) {
+    if (state.phase === 'defeat' || state.phase === 'victory') {
       this.finished = true;
       this.cameras.main.setScroll(0, 0);
       playSfx(state.phase === 'victory' ? 'win' : 'lose');
