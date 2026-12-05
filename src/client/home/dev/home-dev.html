@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LAST CASTLE — Home Hub Preview</title>
+    <link rel="stylesheet" href="../../ui/tokens.css" />
+    <link rel="stylesheet" href="../../ui/kit.css" />
+    <style>
+      .home-dev-stage {
+        min-height: 100dvh;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 16px;
+        background: var(--lc-void);
+      }
+
+      .home-dev-panel {
+        position: fixed;
+        top: 12px;
+        right: 12px;
+        z-index: 200;
+        width: 248px;
+        background: var(--lc-stone-shadow);
+        border: 2px solid var(--lc-stone-mid);
+        box-shadow: 0 4px 0 0 var(--lc-void);
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-family: var(--lc-font-pixel);
+        font-size: 11px;
+        color: var(--lc-parchment);
+      }
+
+      .home-dev-panel__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .home-dev-panel__title {
+        margin: 0;
+        font-size: 11px;
+        color: var(--lc-torch-gold);
+        text-transform: uppercase;
+      }
+
+      .home-dev-group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .home-dev-group__label {
+        font-size: 10px;
+        color: var(--lc-stone-light);
+        text-transform: uppercase;
+      }
+
+      .home-dev-btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+
+      .home-dev-btn {
+        appearance: none;
+        border: 2px solid var(--lc-void);
+        background: var(--lc-stone-dark);
+        color: var(--lc-parchment-light);
+        font-family: var(--lc-font-pixel);
+        font-size: 10px;
+        padding: 4px 6px;
+        cursor: pointer;
+        text-transform: uppercase;
+      }
+
+      .home-dev-btn[aria-pressed='true'] {
+        background: var(--lc-torch-gold);
+        color: var(--lc-void);
+        font-weight: 700;
+      }
+
+      .home-dev-toggle {
+        position: fixed;
+        top: 8px;
+        right: 8px;
+        z-index: 201;
+        appearance: none;
+        border: 2px solid var(--lc-void);
+        background: var(--lc-night-mid);
+        color: var(--lc-torch-bright);
+        font-family: var(--lc-font-pixel);
+        font-size: 10px;
+        font-weight: 700;
+        padding: 4px 6px;
+        cursor: pointer;
+      }
+
+      @media (max-width: 739px) {
+        .home-dev-panel {
+          top: 40px;
+          right: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="home-dev-stage">
+      <main id="app" class="lc-shell"></main>
+    </div>
+    <script type="module" src="./home-dev.ts"></script>
+  </body>
+</html>
